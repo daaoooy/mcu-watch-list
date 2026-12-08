@@ -18,6 +18,43 @@ function countBy(rows: { key: string }[]) {
   return counts
 }
 
+// "최근 본 작품"(화면 표시용)은 재시청을 포함한 가장 최근 시청 활동 기준.
+// "다음 볼 작품 추천"의 기준점은 재시청에 영향받으면 안 된다 — 각 작품을 "처음" 본
+// 시점(첫 로그) 중 가장 최근인 작품을 기준으로 삼아야, 오래된 작품을 다시 봐도
+// 이미 지나친 추천이 과거로 되돌아가지 않는다.
+function computeRecency(
+  movieLogRows: { title_id: string; watched_at: string }[],
+  episodeLogRows: { episode_id: string; watched_at: string }[],
+  episodeIdToTitleId: Record<string, string>,
+) {
+  const allActivity = [
+    ...movieLogRows.map((row) => ({ titleId: row.title_id, watchedAt: row.watched_at })),
+    ...episodeLogRows.map((row) => ({
+      titleId: episodeIdToTitleId[row.episode_id],
+      watchedAt: row.watched_at,
+    })),
+  ]
+
+  const mostRecentActivity = [...allActivity].sort((a, b) => (a.watchedAt < b.watchedAt ? 1 : -1))
+  const lastWatchedTitleId = mostRecentActivity[0]?.titleId ?? null
+
+  const firstWatchByTitle = new Map<string, string>()
+  for (const { titleId, watchedAt } of allActivity) {
+    const prevFirst = firstWatchByTitle.get(titleId)
+    if (!prevFirst || watchedAt < prevFirst) firstWatchByTitle.set(titleId, watchedAt)
+  }
+  let anchorTitleId: string | null = null
+  let anchorFirstWatchedAt: string | null = null
+  for (const [titleId, firstWatchedAt] of firstWatchByTitle) {
+    if (!anchorFirstWatchedAt || firstWatchedAt > anchorFirstWatchedAt) {
+      anchorTitleId = titleId
+      anchorFirstWatchedAt = firstWatchedAt
+    }
+  }
+
+  return { lastWatchedTitleId, anchorTitleId }
+}
+
 function useChecklist() {
   const { session } = useSession()
   const userId = session?.user.id
@@ -75,33 +112,12 @@ function useChecklist() {
       setEpisodeIdToTitleId(episodeIdToTitleId)
       setEpisodesById(episodesById)
 
-      // "최근 본 작품"(화면 표시용)은 재시청을 포함한 가장 최근 시청 활동 기준.
-      const allActivity = [
-        ...(movieLogRes.data ?? []).map((row) => ({ titleId: row.title_id, watchedAt: row.watched_at })),
-        ...(episodeLogRes.data ?? []).map((row) => ({
-          titleId: episodeIdToTitleId[row.episode_id],
-          watchedAt: row.watched_at,
-        })),
-      ]
-      const mostRecentActivity = [...allActivity].sort((a, b) => (a.watchedAt < b.watchedAt ? 1 : -1))
-      setLastWatchedTitleId(mostRecentActivity[0]?.titleId ?? null)
-
-      // "다음 볼 작품 추천"의 기준점은 재시청에 영향받으면 안 된다 — 각 작품을 "처음" 본
-      // 시점(첫 로그) 중 가장 최근인 작품을 기준으로 삼아야, 오래된 작품을 다시 봐도
-      // 이미 지나친 추천이 과거로 되돌아가지 않는다.
-      const firstWatchByTitle = new Map<string, string>()
-      for (const { titleId, watchedAt } of allActivity) {
-        const prevFirst = firstWatchByTitle.get(titleId)
-        if (!prevFirst || watchedAt < prevFirst) firstWatchByTitle.set(titleId, watchedAt)
-      }
-      let anchorTitleId: string | null = null
-      let anchorFirstWatchedAt: string | null = null
-      for (const [titleId, firstWatchedAt] of firstWatchByTitle) {
-        if (!anchorFirstWatchedAt || firstWatchedAt > anchorFirstWatchedAt) {
-          anchorTitleId = titleId
-          anchorFirstWatchedAt = firstWatchedAt
-        }
-      }
+      const { lastWatchedTitleId, anchorTitleId } = computeRecency(
+        movieLogRes.data ?? [],
+        episodeLogRes.data ?? [],
+        episodeIdToTitleId,
+      )
+      setLastWatchedTitleId(lastWatchedTitleId)
       setRecommendationAnchorTitleId(anchorTitleId)
 
       setWatchedMovies(
@@ -123,6 +139,22 @@ function useChecklist() {
 
     load()
   }, [userId])
+
+  // 로그를 수정/삭제하면 최근 시청 순서가 바뀔 수 있어서, 전체를 다시 조회해 재계산한다.
+  const recomputeRecency = useCallback(async () => {
+    if (!userId) return
+    const [movieLogRes, episodeLogRes] = await Promise.all([
+      supabase.from('movie_watch_log').select('title_id, watched_at').eq('user_id', userId),
+      supabase.from('episode_watch_log').select('episode_id, watched_at').eq('user_id', userId),
+    ])
+    const { lastWatchedTitleId, anchorTitleId } = computeRecency(
+      movieLogRes.data ?? [],
+      episodeLogRes.data ?? [],
+      episodeIdToTitleId,
+    )
+    setLastWatchedTitleId(lastWatchedTitleId)
+    setRecommendationAnchorTitleId(anchorTitleId)
+  }, [userId, episodeIdToTitleId])
 
   // 시청 기록(log)이 유일한 원천이다 — "봤음" 여부는 로그가 하나라도 있는지로 결정된다.
   // 처음 기록하는 거면 movie_watch_status도 watched: true로 맞춰준다.
@@ -241,8 +273,9 @@ function useChecklist() {
       entry: { rating?: number | null; comment?: string | null; watched_at?: string },
     ) => {
       await supabase.from('movie_watch_log').update(entry).eq('id', logId)
+      if (entry.watched_at) await recomputeRecency()
     },
-    [],
+    [recomputeRecency],
   )
 
   const updateEpisodeLog = useCallback(
@@ -251,8 +284,9 @@ function useChecklist() {
       entry: { rating?: number | null; comment?: string | null; watched_at?: string },
     ) => {
       await supabase.from('episode_watch_log').update(entry).eq('id', logId)
+      if (entry.watched_at) await recomputeRecency()
     },
-    [],
+    [recomputeRecency],
   )
 
   const fetchMovieLogEntries = useCallback(
@@ -298,8 +332,9 @@ function useChecklist() {
           .eq('user_id', userId)
           .eq('title_id', titleId)
       }
+      await recomputeRecency()
     },
-    [userId, movieWatchCounts],
+    [userId, movieWatchCounts, recomputeRecency],
   )
 
   const deleteEpisodeLogEntry = useCallback(
@@ -316,8 +351,9 @@ function useChecklist() {
           .eq('user_id', userId)
           .eq('episode_id', episodeId)
       }
+      await recomputeRecency()
     },
-    [userId, episodeWatchCounts],
+    [userId, episodeWatchCounts, recomputeRecency],
   )
 
   return {
