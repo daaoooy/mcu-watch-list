@@ -7,6 +7,7 @@ const STATUS_LABEL_KO: Record<string, string> = {
   Ended: "완결",
   "Returning Series": "방영 중",
   "In Production": "제작 중",
+  "Post Production": "후반 작업 중",
   Planned: "공개 예정",
   Canceled: "취소됨",
 };
