@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
@@ -47,6 +47,17 @@ function FilterBar({
     if (rect) setTierMenuPosition({ top: rect.bottom + 4, left: rect.left });
     setTierMenuOpen(true);
   }
+
+  // 메뉴 위치는 열 때 한 번만 계산해서 고정하기 때문에, 스크롤하면 트리거 버튼과
+  // 어긋나 보인다. 위치를 매번 다시 계산하는 대신 스크롤 시 메뉴를 닫는다.
+  useEffect(() => {
+    if (!tierMenuOpen) return;
+    function handleScroll() {
+      setTierMenuOpen(false);
+    }
+    window.addEventListener("scroll", handleScroll, true);
+    return () => window.removeEventListener("scroll", handleScroll, true);
+  }, [tierMenuOpen]);
 
   return (
     <div className="flex shrink-0 items-center gap-3 text-xs whitespace-nowrap">
