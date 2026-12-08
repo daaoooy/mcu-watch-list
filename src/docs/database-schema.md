@@ -2,7 +2,7 @@
 
 > ### 문서 개요
 > - 작성 시작: 2026-08-02 22:02
-> - 최종 업데이트: 2026-12-04 00:00
+> - 최종 업데이트: 2026-12-09 00:00
 > - 핵심 내용 한줄 요약: Supabase(Postgres) 테이블 구조와 시청 체크·재시청 기록·평가/코멘트 설계 결정 사항 정리
 > - 관련 문서: [project-kickoff.md](./project-kickoff.md), [tmdb-integration.md](./tmdb-integration.md)
 
@@ -38,7 +38,7 @@ TMDB 연동으로 콘텐츠 목록(영화/드라마) 수집은 완료된 상태.
 | `overview_en` | text, nullable | 영어 줄거리 |
 | `backdrop_path` | text, nullable | 상세 화면용 와이드 배경 이미지. TMDB에서 수집 |
 | `runtime` | int, nullable | 영화 러닝타임(분). 드라마는 `episodes.runtime` 합산으로 계산하므로 여기엔 없음 |
-| `status` | text, nullable | TMDB `status` 값(`Released`/`Upcoming` 등). 미개봉 작품 구분 표시용 |
+| `status` | text, nullable | TMDB `status` 값. 미개봉 작품 구분 표시용. 가질 수 있는 값 전체는 [tmdb-integration.md](./tmdb-integration.md)의 "status 필드에 들어올 수 있는 값" 참고 |
 | `phase` | int, nullable | MCU Phase 1~6. 페이즈별 그룹핑 UI용. TMDB에 없는 데이터라 `timeline_order`와 함께 직접 큐레이션 |
 
 <br/>
@@ -217,6 +217,7 @@ PK: `(user_id, title_id)` / `(user_id, episode_id)` 복합키
 
 ## 수정 히스토리
 
+- 2026-12-09 — `status` 컬럼 설명을 부정확한 예시값(`Upcoming`은 실제 TMDB 값이 아님)에서 [tmdb-integration.md](./tmdb-integration.md) 링크로 정정 (이슈 #70)
 - 2026-12-04 — 이슈 #46~#51 완료 반영. `titles`에 `viewing_tier`/`viewing_tier_reason` 컬럼 추가 — 기존 DB에는 SQL Editor에서 직접 반영 필요
 - 2026-08-03 22:30 — 이슈 #34 완료 반영 (디자인/반응형, 재시청 버그 수정, 진행률 표시 개선, 제목 다국어 표시 변경, 다크모드 수동 전환, 설정 페이지, 상세 정보, 평점 0.1 단위화). `rating` 컬럼 타입 변경(`smallint` → `numeric(2,1)`)과 `delete_user_account()` 함수 추가 — 기존 DB에는 SQL Editor에서 직접 반영 필요
 - 2026-08-03 02:40 — 이슈 #32(다음 볼 작품 추천) 완료 반영. 추천 기준점을 "체크된 것 중 가장 앞선 값"에서 "가장 최근에 실제로 본 작품"으로 변경 — 순서 뒤죽박죽으로 보는 사용자를 고려한 설계 변경

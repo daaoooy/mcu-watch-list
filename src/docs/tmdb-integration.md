@@ -2,7 +2,7 @@
 
 > ### 문서 개요
 > - 작성 시작: 2026-08-01 14:00
-> - 최종 업데이트: 2026-12-04 00:00
+> - 최종 업데이트: 2026-12-09 00:00
 > - 핵심 내용 한줄 요약: TMDB API로 MCU 영화/디즈니+ 드라마 목록을 수집하는 로컬 스크립트를 만들고, 이후 에피소드·상세 메타데이터·한국어/영어 병행 수집까지 확장한 과정과 결정 사항 정리
 > - 관련 문서: [project-kickoff.md](./project-kickoff.md), [copyright-and-content-sourcing.md](./copyright-and-content-sourcing.md), [database-schema.md](./database-schema.md)
 
@@ -127,6 +127,20 @@ Avengers: Doomsday(2026-12-16) 개봉을 앞두고, 그 사이 공개된 Vision 
 
 재수집 후 최종 결과: **영화 49개, 드라마 20개** (총 69개).
 
+<br/>
+
+### status 필드에 들어올 수 있는 값 (이슈 #70 작업 중 조사)
+
+상세 모달(`DetailModal.tsx`)의 `STATUS_LABEL_KO`에 `Post Production` 한국어 라벨이 빠져있던 버그(이슈 #70)를 고치면서, TMDB `status` 필드가 가질 수 있는 값 전체를 조사함.
+
+**영화 — TMDB 공식 문서에 명시된 값 6개**: `Rumored`(루머/미확정) / `Planned`(제작 계획됨) / `In Production`(제작 중) / `Post Production`(후반 작업 중) / `Released`(개봉함) / `Canceled`(취소됨)
+
+**드라마 — 공식 문서엔 없고 포럼/실제 응답 기준으로 확인된 값**: `Returning Series`(방영 중) / `Planned`(방영 계획됨) / `Pilot`(파일럿 단계) / `In Production`(제작 중) / `Ended`(완결) / `Canceled`(취소됨). TV 쪽은 TMDB가 공식 문서화해두지 않아서 이 목록이 전부라는 보장은 없음.
+
+`Rumored`/`Pilot`은 MCU 확정작 목록 특성상 실제로 뜰 일이 거의 없어서 `STATUS_LABEL_KO`에는 추가하지 않음.
+
+**참고**: TMDB 포럼에서 운영진이 "실제 월드 프리미어보다 최대 8일 전에 status가 `Released`로 먼저 바뀔 수 있다"고 언급함 — 그래서 개봉이 임박해도 `Post Production`에 한동안 머물러 있는 게 정상이고, 실제 후반 작업 완료 여부와는 무관함.
+
 <br/><br/>
 
 ## 코드 구조 관련 추가 결정
@@ -146,6 +160,7 @@ Avengers: Doomsday(2026-12-16) 개봉을 앞두고, 그 사이 공개된 Vision 
 
 ## 수정 히스토리
 
+- 2026-12-09 00:00 — 이슈 #70(DetailModal의 Post Production 라벨 누락) 작업 중 TMDB status 필드 전체 값 조사해서 반영
 - 2026-12-04 00:00 — Avengers: Doomsday 개봉 대비 재수집: Vision Quest 종영/에피소드 반영, 한국어 번역 갱신. discover 결과에 새로 섞인 팟캐스트·유아용 스핀오프·비MCU 숏을 제외 목록에 추가하고, 신규 확정작(Untitled X-Men Film, Ghost Rider)을 타임라인 큐레이션에 추가. seed.sql 재생성
 - 2026-08-02 23:00 — 시즌/에피소드 수집, 상세 메타데이터(overview/backdrop_path/runtime/status), 한국어·영어 병행 수집(다크모드 토글 방식) 반영. 미리보기 화면에 언어 토글 추가 및 브라우저 동작 확인 (이슈 [#13](https://github.com/daaoooy/mcu-watch-list/issues/13))
 - 2026-08-01 15:30 — 문서 최초 작성. TMDB API 키 발급/관리, 데이터 수집 방식(로컬 스크립트 + discover API), 필터링 기준, 미리보기 화면, 절대경로 별칭 도입까지 정리
