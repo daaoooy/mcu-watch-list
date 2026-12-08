@@ -11,6 +11,11 @@ const STATUS_LABEL_KO: Record<string, string> = {
   Canceled: "취소됨",
 };
 
+// 페이즈를 더 큰 단위로 묶은 공식 사가 구분 — Phase 1~3은 인피니티 사가, Phase 4~6은 멀티버스 사가.
+function getSagaLabel(phase: number): string {
+  return phase <= 3 ? "인피니티 사가" : "멀티버스 사가";
+}
+
 function DetailModal({
   title,
   onClose,
@@ -72,7 +77,11 @@ function DetailModal({
             {title.status && (
               <span>{STATUS_LABEL_KO[title.status] ?? title.status}</span>
             )}
-            {title.phase && <span>페이즈 {title.phase}</span>}
+            {title.phase && (
+              <span>
+                {getSagaLabel(title.phase)} · 페이즈 {title.phase}
+              </span>
+            )}
           </div>
 
           {overview && <p className="text-sm leading-relaxed">{overview}</p>}

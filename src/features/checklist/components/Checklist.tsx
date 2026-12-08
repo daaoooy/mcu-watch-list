@@ -226,19 +226,24 @@ function Checklist({ onLogout }: ChecklistProps) {
         overall={{ watched: watchedMovieCount + watchedEpisodeCount, total: totalMovies + allEpisodes.length }}
       />
       <NextUpCard lastWatched={lastWatchedTitle} releaseNext={releaseNext} timelineNext={timelineNext} />
-      <div className="flex items-center gap-3 text-[10px] opacity-70">
-        <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-(--accent)" />
-          필수
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-(--optional)" />
-          선택 관람
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-(--text)" />
-          건너뛰기 가능
-        </span>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-3 text-[10px] opacity-70">
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-(--accent)" />
+            필수
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-(--optional)" />
+            선택 관람
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-(--text)" />
+            건너뛰기 가능
+          </span>
+        </div>
+        <p className="text-[10px] opacity-50">
+          메인 스토리(어벤져스-타노스-캉-둠 라인) 이해에 필요한 정도 기준
+        </p>
       </div>
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <FilterBar
