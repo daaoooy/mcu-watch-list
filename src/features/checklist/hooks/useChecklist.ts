@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
 import useSession from '@/features/auth/hooks/useSession'
-import { isReleased, type Episode, type Title } from '../types'
+import { isReleased, type Episode, type Title, type TitleConnection } from '../types'
 
 export type WatchLogEntry = {
   id: string
@@ -60,6 +60,7 @@ function useChecklist() {
   const userId = session?.user.id
 
   const [titles, setTitles] = useState<Title[]>([])
+  const [titleConnections, setTitleConnections] = useState<TitleConnection[]>([])
   const [episodesByTitleId, setEpisodesByTitleId] = useState<Record<string, Episode[]>>({})
   const [episodeIdToTitleId, setEpisodeIdToTitleId] = useState<Record<string, string>>({})
   const [episodesById, setEpisodesById] = useState<Record<string, Episode>>({})
@@ -77,8 +78,15 @@ function useChecklist() {
     if (!userId) return
 
     async function load() {
-      const [titlesRes, episodesRes, movieStatusRes, episodeStatusRes, movieLogRes, episodeLogRes] =
-        await Promise.all([
+      const [
+        titlesRes,
+        episodesRes,
+        movieStatusRes,
+        episodeStatusRes,
+        movieLogRes,
+        episodeLogRes,
+        titleConnectionsRes,
+      ] = await Promise.all([
           supabase
             .from('titles')
             .select(
@@ -96,9 +104,11 @@ function useChecklist() {
           supabase.from('episode_watch_status').select('episode_id, watched').eq('user_id', userId),
           supabase.from('movie_watch_log').select('title_id, watched_at').eq('user_id', userId),
           supabase.from('episode_watch_log').select('episode_id, watched_at').eq('user_id', userId),
+          supabase.from('title_connections').select('from_title_id, to_title_id, reason'),
         ])
 
       setTitles(titlesRes.data ?? [])
+      setTitleConnections(titleConnectionsRes.data ?? [])
 
       const grouped: Record<string, Episode[]> = {}
       const episodeIdToTitleId: Record<string, string> = {}
@@ -358,6 +368,7 @@ function useChecklist() {
 
   return {
     titles,
+    titleConnections,
     episodesByTitleId,
     watchedMovies,
     watchedEpisodes,

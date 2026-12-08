@@ -26,6 +26,7 @@ function Checklist({ onLogout }: ChecklistProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const {
     titles,
+    titleConnections,
     episodesByTitleId,
     watchedMovies,
     watchedEpisodes,
@@ -126,6 +127,20 @@ function Checklist({ onLogout }: ChecklistProps) {
     if (title.type === 'movie') return !!watchedMovies[title.id]
     const episodes = episodesByTitleId[title.id] ?? []
     return episodes.length > 0 && episodes.every((episode) => watchedEpisodes[episode.id])
+  }
+
+  // 선행 작품 연결 전체 — 사유 자체가 선행 작품의 스포일러일 수 있어서, 이미 봤는지
+  // 여부만 같이 내려주고 가리는 건 DetailModal에서 처리한다.
+  function getPrerequisites(title: Title) {
+    return titleConnections
+      .filter((connection) => connection.to_title_id === title.id)
+      .map((connection) => {
+        const prerequisite = titles.find((candidate) => candidate.id === connection.from_title_id)
+        return prerequisite
+          ? { title: prerequisite, reason: connection.reason, watched: isFullyWatched(prerequisite) }
+          : null
+      })
+      .filter((entry): entry is { title: Title; reason: string; watched: boolean } => entry !== null)
   }
 
   // 필터와 무관하게 전체 titles 기준으로 계산 (지금 어떤 필터를 보고 있든 추천은 항상 같아야 함).
@@ -330,7 +345,13 @@ function Checklist({ onLogout }: ChecklistProps) {
         />
       )}
 
-      {detailTarget && <DetailModal title={detailTarget} onClose={() => setDetailTarget(null)} />}
+      {detailTarget && (
+        <DetailModal
+          title={detailTarget}
+          prerequisites={getPrerequisites(detailTarget)}
+          onClose={() => setDetailTarget(null)}
+        />
+      )}
 
       {settingsOpen && session && (
         <SettingsModal
