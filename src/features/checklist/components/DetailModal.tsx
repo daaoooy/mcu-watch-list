@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { useState } from "react";
+import { Eye, X } from "lucide-react";
 import { getTmdbBackdropUrl, getTmdbPosterUrl } from "@/lib/tmdb";
 import { getNames, getOverview, type Title } from "../types";
 
@@ -19,13 +20,16 @@ function getSagaLabel(phase: number): string {
 
 function DetailModal({
   title,
+  prerequisites,
   onClose,
 }: {
   title: Title;
+  prerequisites: { title: Title; reason: string; watched: boolean }[];
   onClose: () => void;
 }) {
   const { primary: name, secondary: nameEn } = getNames(title);
   const overview = getOverview(title);
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
 
   return (
     <div
@@ -86,6 +90,39 @@ function DetailModal({
           </div>
 
           {overview && <p className="text-sm leading-relaxed">{overview}</p>}
+
+          {prerequisites.length > 0 && (
+            <div className="flex flex-col gap-2 rounded border border-(--accent-border) bg-(--accent-bg) p-3">
+              <p className="text-xs text-(--accent)">먼저 보면 좋은 작품</p>
+              <div className="flex flex-col divide-y divide-(--accent-border)">
+                {prerequisites.map(({ title: prerequisite, reason, watched }) => {
+                  const revealed = watched || revealedIds.has(prerequisite.id);
+                  return (
+                    <div
+                      key={prerequisite.id}
+                      className="flex flex-col gap-1.5 py-2 text-xs first:pt-0 last:pb-0"
+                    >
+                      <p className="font-medium">{getNames(prerequisite).primary}</p>
+                      {revealed ? (
+                        <p className="opacity-70">{reason}</p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRevealedIds((prev) => new Set(prev).add(prerequisite.id))
+                          }
+                          className="flex w-fit items-center gap-1 rounded-full bg-(--accent) px-2.5 py-1 text-white"
+                        >
+                          <Eye size={12} />
+                          스포일러 보기
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

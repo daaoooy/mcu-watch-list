@@ -54,6 +54,13 @@ export type Title = {
   viewing_tier_reason: string | null
 }
 
+// "먼저 보면 이해에 도움되는 작품" 선행 관계 — from_title_id를 먼저 보면 to_title_id를 이해하는 데 도움이 됨.
+export type TitleConnection = {
+  from_title_id: string
+  to_title_id: string
+  reason: string
+}
+
 // "다음 볼 작품" 추천 — 가장 최근에 실제로 본 작품(anchorValue, 정렬 기준값)을 기준점으로 삼아
 // 그다음에 오는 미체크 작품을 반환한다. 기준점 작품 자체가 아직 다 안 끝났으면(예: 드라마 시청 중)
 // 그 작품을 그대로 추천한다(>=). 아직 아무것도 안 봤으면(anchorValue: null) 정렬 기준 맨 앞을 추천한다.
