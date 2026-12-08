@@ -63,6 +63,25 @@ create policy "episodes are publicly readable"
   using (true);
 
 -- ============================================================
+-- title_connections: "먼저 보면 이해에 도움되는 작품" 선행 관계
+-- TMDB에 없는 데이터라 직접 큐레이션해서 채움 (scripts/mcu-timeline.mjs 참고).
+-- from_title_id를 먼저 보면 to_title_id를 이해하는 데 도움이 된다는 방향.
+-- ============================================================
+create table public.title_connections (
+  id uuid primary key default gen_random_uuid(),
+  from_title_id uuid not null references public.titles (id) on delete cascade,
+  to_title_id uuid not null references public.titles (id) on delete cascade,
+  reason text not null,
+  unique (from_title_id, to_title_id)
+);
+
+alter table public.title_connections enable row level security;
+
+create policy "title_connections are publicly readable"
+  on public.title_connections for select
+  using (true);
+
+-- ============================================================
 -- movie_watch_status / episode_watch_status: 체크박스 on/off 상태
 -- 시청 이력(로그)과 완전히 분리 — 체크 해제해도 로그에는 영향 없음.
 -- ============================================================

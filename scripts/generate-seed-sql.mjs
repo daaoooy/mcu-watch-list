@@ -8,6 +8,7 @@ import {
   getViewingTier,
   getViewingTierReason,
   MCU_TIMELINE_ORDER,
+  TITLE_CONNECTIONS,
 } from './mcu-timeline.mjs';
 
 function sqlValue(value) {
@@ -146,6 +147,26 @@ ${updateSet};
 `;
 }
 
+function buildTitleConnectionsInsert(connections) {
+  const rows = connections.map(
+    ({ from, to, reason }) => `  (${sqlValue(from)}, ${sqlValue(to)}, ${sqlValue(reason)})`,
+  );
+
+  return `insert into public.title_connections (from_title_id, to_title_id, reason)
+select
+  f.id,
+  t.id,
+  v.reason
+from (values
+${rows.join(',\n')}
+) as v(from_tmdb_id, to_tmdb_id, reason)
+join public.titles f on f.tmdb_id = v.from_tmdb_id
+join public.titles t on t.tmdb_id = v.to_tmdb_id
+on conflict (from_title_id, to_title_id) do update set
+  reason = excluded.reason;
+`;
+}
+
 const titles = JSON.parse(await readFile(new URL('../public/tmdb-titles.json', import.meta.url)));
 const episodes = JSON.parse(
   await readFile(new URL('../public/tmdb-episodes.json', import.meta.url)),
@@ -156,11 +177,12 @@ const sql = `-- TMDB 수집 데이터(public/tmdb-titles.json, public/tmdb-episo
 -- 실행 순서: supabase/schema.sql을 먼저 실행한 뒤, 이 파일을 실행해야 함 (titles가 있어야 episodes를 연결 가능).
 
 ${buildTitlesInsert(titles)}
-${buildEpisodesInsert(episodes)}`;
+${buildEpisodesInsert(episodes)}
+${buildTitleConnectionsInsert(TITLE_CONNECTIONS)}`;
 
 const outputPath = new URL('../supabase/seed.sql', import.meta.url);
 await writeFile(outputPath, sql, 'utf-8');
 
 console.log(
-  `titles ${titles.length}개, episodes ${episodes.length}개 → ${outputPath.pathname} 에 저장 완료`,
+  `titles ${titles.length}개, episodes ${episodes.length}개, title_connections ${TITLE_CONNECTIONS.length}개 → ${outputPath.pathname} 에 저장 완료`,
 );

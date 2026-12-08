@@ -169,3 +169,63 @@ export function getEra(tmdbId) {
   }
   return currentLabel
 }
+
+// "먼저 보면 이해에 도움되는 작품" 선행 관계 — from을 먼저 보면 to를 이해하는 데 도움이 됨.
+// 전부 다 연결하는 게 아니라, 겉보기엔 사이드 스토리 같아도 실제로 후속작에 이어지는
+// 비교적 덜 알려진 연결 위주로 큐레이션함 (이슈 #51/#65에서 조사한 내용).
+export const TITLE_CONNECTIONS = [
+  { from: 497698, to: 986056, reason: '발렌티나가 옐레나를 포섭하는 장면이 그대로 이어짐' }, // Black Widow → Thunderbolts*
+  { from: 524434, to: 822119, reason: '엔딩에서 멈춘 셀레스티어스의 몸이 캡틴 아메리카: 브레이브 뉴 월드에서 셀레스티얼 아일랜드로 등장' }, // Eternals → Captain America: Brave New World
+  { from: 85271, to: 213375, reason: '화이트 비전이 기억을 되찾아가는 서사가 그대로 이어짐' }, // WandaVision → VisionQuest
+  { from: 88329, to: 122226, reason: '마야 로페즈(에코)와 킹핀이 처음 등장하는 작품' }, // Hawkeye → Echo
+  { from: 986056, to: 1003596, reason: '썬더볼츠 팀이 뉴 어벤져스로 재편되는 과정이 그대로 이어짐' }, // Thunderbolts* → Avengers: Doomsday
+
+  // 직접 속편/바로 이어지는 필수 라인 연결. 캉(Kang) 관련 설정은 배우 교체로 둠(Doom)으로
+  // 바뀌면서 불확실해져서 제외함 (로키 시즌2→둠스데이, 퀀텀매니아→둠스데이 등).
+  { from: 1726, to: 10138, reason: '토니 스타크의 아이언맨 활동이 그대로 이어짐' }, // Iron Man → Iron Man 2
+  { from: 10138, to: 68721, reason: '토니 스타크의 아이언맨 활동이 그대로 이어짐' }, // Iron Man 2 → Iron Man 3
+  { from: 10195, to: 76338, reason: '토르와 아스가르드의 이야기가 그대로 이어짐' }, // Thor → Thor: The Dark World
+  { from: 76338, to: 284053, reason: '토르와 아스가르드의 이야기가 그대로 이어짐' }, // Thor: The Dark World → Thor: Ragnarok
+  { from: 284053, to: 299536, reason: '라그나로크 엔딩에서 토르 일행의 배가 공격받는 장면으로 바로 이어짐' }, // Thor: Ragnarok → Avengers: Infinity War
+  { from: 284053, to: 616037, reason: '토르와 발키리의 이야기가 그대로 이어짐' }, // Thor: Ragnarok → Thor: Love and Thunder
+  { from: 284054, to: 505642, reason: '와칸다와 블랙 팬서의 이야기가 그대로 이어짐' }, // Black Panther → Black Panther: Wakanda Forever
+  { from: 1771, to: 24428, reason: '냉동됐던 스티브 로저스가 깨어나 어벤져스에 합류' }, // Captain America: The First Avenger → The Avengers
+  { from: 1726, to: 24428, reason: '토니 스타크가 어벤져스 결성을 주도하는 작품' }, // Iron Man → The Avengers
+  { from: 10195, to: 24428, reason: '토르와 로키, 치타우리 침공의 배경이 되는 작품' }, // Thor → The Avengers
+  { from: 1724, to: 24428, reason: '브루스 배너가 처음 등장해 어벤져스에 합류하는 작품' }, // The Incredible Hulk → The Avengers
+  { from: 1771, to: 100402, reason: '스티브 로저스와 버키의 이야기가 그대로 이어짐' }, // Captain America: The First Avenger → Captain America: The Winter Soldier
+  { from: 100402, to: 271110, reason: '버키(윈터 솔져)와 지모 서사가 그대로 이어짐' }, // Captain America: The Winter Soldier → Captain America: Civil War
+  { from: 271110, to: 284054, reason: "티찰라(블랙 팬서)의 서사가 그대로 이어짐" }, // Captain America: Civil War → Black Panther
+  { from: 271110, to: 315635, reason: '피터 파커(스파이더맨)가 처음 어벤져스에 합류하는 작품' }, // Captain America: Civil War → Spider-Man: Homecoming
+  { from: 24428, to: 99861, reason: '어벤져스 팀의 이야기가 그대로 이어짐' }, // The Avengers → Avengers: Age of Ultron
+  { from: 99861, to: 271110, reason: '소코비아 협정 갈등의 원인이 되는 사건' }, // Avengers: Age of Ultron → Captain America: Civil War
+  { from: 118340, to: 283995, reason: '가디언즈 팀의 이야기가 그대로 이어짐' }, // Guardians of the Galaxy → Guardians of the Galaxy Vol. 2
+  { from: 283995, to: 299536, reason: '가디언즈 팀이 어벤져스와 합류하는 작품' }, // Guardians of the Galaxy Vol. 2 → Avengers: Infinity War
+  { from: 283995, to: 447365, reason: '가디언즈 팀의 이야기가 그대로 이어짐' }, // Guardians of the Galaxy Vol. 2 → Guardians of the Galaxy Vol. 3
+  { from: 99861, to: 299536, reason: '울트론 사건 이후 흩어진 어벤져스 팀의 이야기가 이어짐' }, // Avengers: Age of Ultron → Avengers: Infinity War
+  { from: 271110, to: 299536, reason: '소코비아 협정으로 갈라진 어벤져스가 다시 모이는 배경' }, // Captain America: Civil War → Avengers: Infinity War
+  { from: 284052, to: 299536, reason: '닥터 스트레인지가 처음 어벤져스와 합류해 타임 스톤을 지키는 작품' }, // Doctor Strange → Avengers: Infinity War
+  { from: 284054, to: 299536, reason: '와칸다가 타노스와의 최종 전투 배경이 되는 작품' }, // Black Panther → Avengers: Infinity War
+  { from: 315635, to: 299536, reason: '피터 파커가 어벤져스 멤버로 타이탄 전투에 참전하는 작품' }, // Spider-Man: Homecoming → Avengers: Infinity War
+  { from: 299537, to: 299534, reason: '캐럴 댄버스가 최종 전투에 합류하는 작품' }, // Captain Marvel → Avengers: Endgame
+  { from: 102899, to: 363088, reason: '스콧 랭과 핌 가족의 이야기가 그대로 이어짐' }, // Ant-Man → Ant-Man and the Wasp
+  { from: 363088, to: 299534, reason: '퀀텀 렐름 설정이 엔드게임의 시간여행으로 바로 쓰임' }, // Ant-Man and the Wasp → Avengers: Endgame
+  { from: 363088, to: 640146, reason: '스콧 랭과 핌 가족의 이야기가 그대로 이어짐' }, // Ant-Man and the Wasp → Ant-Man and the Wasp: Quantumania
+  { from: 299537, to: 114472, reason: '탈로스와 스크럴 설정이 처음 등장하는 작품' }, // Captain Marvel → Secret Invasion
+  { from: 85271, to: 138501, reason: '아가사 하크니스 캐릭터가 처음 등장하는 작품' }, // WandaVision → Agatha All Along
+  { from: 299536, to: 299534, reason: '인피니티 워 바로 다음 이야기 (실질적으로 하나의 이야기)' }, // Avengers: Infinity War → Avengers: Endgame
+  { from: 299534, to: 429617, reason: '블립 이후 피터 파커의 이야기가 그대로 이어짐' }, // Avengers: Endgame → Spider-Man: Far From Home
+  { from: 315635, to: 429617, reason: '피터 파커의 이야기가 그대로 이어짐' }, // Spider-Man: Homecoming → Spider-Man: Far From Home
+  { from: 429617, to: 634649, reason: '정체가 드러난 피터 파커의 이야기가 그대로 이어짐' }, // Spider-Man: Far From Home → Spider-Man: No Way Home
+  { from: 634649, to: 969681, reason: '모두의 기억에서 사라진 피터 파커의 이야기가 그대로 이어짐' }, // Spider-Man: No Way Home → Spider-Man: Brand New Day
+  { from: 634649, to: 453395, reason: '스트레인지의 멀티버스 스펠이 불러온 균열이 그대로 이어짐' }, // Spider-Man: No Way Home → Doctor Strange in the Multiverse of Madness
+  { from: 85271, to: 453395, reason: '완다의 다크홀드·스칼렛 위치 각성이 그대로 이어짐' }, // WandaVision → Doctor Strange in the Multiverse of Madness
+  { from: 84958, to: 533535, reason: '모비우스와 TVA가 그대로 등장' }, // Loki → Deadpool & Wolverine
+  { from: 88396, to: 822119, reason: '샘 윌슨이 캡틴 아메리카가 되는 서사가 그대로 이어짐' }, // The Falcon and the Winter Soldier → Captain America: Brave New World
+  { from: 284052, to: 634649, reason: '스트레인지가 멀티버스 스펠을 거는 작품' }, // Doctor Strange → Spider-Man: No Way Home
+  { from: 92782, to: 609681, reason: '카말라 칸이 캡틴 마블·모니카 팀에 합류하는 작품' }, // Ms. Marvel → The Marvels
+  { from: 299537, to: 609681, reason: '캐럴 댄버스의 이야기가 그대로 이어짐' }, // Captain Marvel → The Marvels
+  { from: 533535, to: 1293690, reason: '울버린이 세이크리드 타임라인에 합류하면서 엑스맨이 MCU에 본격 등장' }, // Deadpool & Wolverine → Untitled X-Men Film
+  { from: 617126, to: 1003596, reason: '판타스틱4가 사는 지구(Earth-828)가 메인 타임라인과 충돌하는 설정' }, // The Fantastic 4: First Steps → Avengers: Doomsday
+  { from: 1003596, to: 1003598, reason: '둠스데이 바로 다음 이야기 (실질적으로 하나의 이야기)' }, // Avengers: Doomsday → Avengers: Secret Wars
+]
