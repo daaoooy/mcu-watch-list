@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Settings } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { Network, Settings } from 'lucide-react'
 import useSession from '@/features/auth/hooks/useSession'
 import SettingsModal from '@/features/settings/components/SettingsModal'
 import useChecklist, { type WatchLogEntry } from '../hooks/useChecklist'
@@ -14,6 +14,9 @@ import RatingModal from './RatingModal'
 import SortToggle, { type SortOrder } from './SortToggle'
 import WatchHistoryModal from './WatchHistoryModal'
 
+// React Flow가 꽤 무거워서, 실제로 열 때만 불러오도록 지연 로딩한다.
+const TimelineMindMap = lazy(() => import('./TimelineMindMap'))
+
 type ActiveLog = { kind: 'movie' | 'episode'; id: string; name: string }
 type HistoryTarget = { kind: 'movie' | 'episode'; id: string; name: string; entries: WatchLogEntry[] }
 
@@ -24,6 +27,7 @@ type ChecklistProps = {
 function Checklist({ onLogout }: ChecklistProps) {
   const { session } = useSession()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [mindMapOpen, setMindMapOpen] = useState(false)
   const {
     titles,
     titleConnections,
@@ -260,6 +264,14 @@ function Checklist({ onLogout }: ChecklistProps) {
           메인 스토리(어벤져스-타노스-캉-둠 라인) 이해에 필요한 정도 기준
         </p>
       </div>
+      <button
+        type="button"
+        onClick={() => setMindMapOpen(true)}
+        className="flex items-center justify-center gap-2 rounded-lg border border-(--border) p-3 text-sm shadow-sm"
+      >
+        <Network size={16} />
+        전체 타임라인 보기
+      </button>
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <FilterBar
           typeFilter={typeFilter}
@@ -345,19 +357,37 @@ function Checklist({ onLogout }: ChecklistProps) {
         />
       )}
 
-      {detailTarget && (
-        <DetailModal
-          title={detailTarget}
-          prerequisites={getPrerequisites(detailTarget)}
-          onClose={() => setDetailTarget(null)}
-        />
-      )}
-
       {settingsOpen && session && (
         <SettingsModal
           session={session}
           onClose={() => setSettingsOpen(false)}
           onLogout={onLogout}
+        />
+      )}
+
+      {mindMapOpen && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--bg)">
+              <p className="status">불러오는 중...</p>
+            </div>
+          }
+        >
+          <TimelineMindMap
+            titles={titles}
+            titleConnections={titleConnections}
+            isWatched={isFullyWatched}
+            onSelectTitle={setDetailTarget}
+            onClose={() => setMindMapOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {detailTarget && (
+        <DetailModal
+          title={detailTarget}
+          prerequisites={getPrerequisites(detailTarget)}
+          onClose={() => setDetailTarget(null)}
         />
       )}
     </div>
