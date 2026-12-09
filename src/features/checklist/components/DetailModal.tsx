@@ -20,16 +20,20 @@ function getSagaLabel(phase: number): string {
 
 function DetailModal({
   title,
+  watched,
   prerequisites,
   onClose,
 }: {
   title: Title;
+  watched: boolean;
   prerequisites: { title: Title; reason: string; watched: boolean }[];
   onClose: () => void;
 }) {
   const { primary: name, secondary: nameEn } = getNames(title);
   const overview = getOverview(title);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  const [overviewRevealed, setOverviewRevealed] = useState(false);
+  const overviewVisible = watched || overviewRevealed;
 
   return (
     <div
@@ -89,7 +93,22 @@ function DetailModal({
             )}
           </div>
 
-          {overview && <p className="text-sm leading-relaxed">{overview}</p>}
+          {overview &&
+            (overviewVisible ? (
+              <p className="text-sm leading-relaxed">{overview}</p>
+            ) : (
+              <div className="relative">
+                <p className="text-sm leading-relaxed blur-sm select-none">{overview}</p>
+                <button
+                  type="button"
+                  onClick={() => setOverviewRevealed(true)}
+                  className="absolute inset-0 flex items-center justify-center gap-1 rounded bg-(--bg)/70 text-xs"
+                >
+                  <Eye size={14} />
+                  스포일러 보기
+                </button>
+              </div>
+            ))}
 
           {prerequisites.length > 0 && (
             <div className="flex flex-col gap-2 rounded border border-(--accent-border) bg-(--accent-bg) p-3">
