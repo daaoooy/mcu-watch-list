@@ -89,6 +89,43 @@ export function getNextUnwatched(
   )
 }
 
+// 작품이 지금 몇 번째 재시청 회차에 있는지. 영화는 시청 횟수 그대로, 드라마는 에피소드 중
+// 가장 적게 본 에피소드의 횟수를 기준으로 삼는다 (전체 에피소드가 N회독을 마쳐야 그 작품도 N회독).
+export function getWatchCycle(
+  title: Title,
+  episodes: Episode[],
+  movieWatchCounts: Record<string, number>,
+  episodeWatchCounts: Record<string, number>,
+): number {
+  if (title.type === 'movie') return movieWatchCounts[title.id] ?? 0
+  if (episodes.length === 0) return 0
+  return Math.min(...episodes.map((episode) => episodeWatchCounts[episode.id] ?? 0))
+}
+
+// 전체 카탈로그를 한 번 다 보고 난 뒤("1회독 완주")의 재시청 추천 — 가장 재시청 회차가
+// 뒤처진(덜 다시 본) 작품을, 같은 회차끼리는 정렬 기준값(개봉순/내용순) 앞쪽부터 추천한다.
+export function getLeastRewatched(
+  titles: Title[],
+  getValue: (title: Title) => string | number | null,
+  getCycle: (title: Title) => number,
+): Title | null {
+  const candidates = titles.filter((title) => getValue(title) !== null)
+  if (candidates.length === 0) return null
+
+  const minCycle = Math.min(...candidates.map(getCycle))
+  return (
+    candidates
+      .filter((title) => getCycle(title) === minCycle)
+      .sort((a, b) => {
+        const valueA = getValue(a) as string | number
+        const valueB = getValue(b) as string | number
+        if (valueA < valueB) return -1
+        if (valueA > valueB) return 1
+        return 0
+      })[0] ?? null
+  )
+}
+
 export type Episode = {
   id: string
   title_id: string
