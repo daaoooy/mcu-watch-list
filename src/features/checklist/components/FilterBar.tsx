@@ -69,8 +69,8 @@ function FilterBar({
             onClick={() => onTypeFilterChange(option.value)}
             className={
               typeFilter === option.value
-                ? "shrink-0 rounded-full border border-(--accent) bg-(--accent) px-2.5 py-1 text-white"
-                : "shrink-0 rounded-full border border-(--border) px-2.5 py-1"
+                ? "shrink-0 rounded-full border border-(--accent) bg-(--accent) px-2.5 py-1 text-white transition-colors"
+                : "shrink-0 rounded-full border border-(--border) px-2.5 py-1 transition-colors"
             }
           >
             {option.label}
@@ -122,8 +122,8 @@ function FilterBar({
         onClick={() => onUnwatchedOnlyChange(!unwatchedOnly)}
         className={
           unwatchedOnly
-            ? "shrink-0 rounded-full border border-(--accent) bg-(--accent) px-2.5 py-1 text-white"
-            : "shrink-0 rounded-full border border-(--border) px-2.5 py-1"
+            ? "shrink-0 rounded-full border border-(--accent) bg-(--accent) px-2.5 py-1 text-white transition-colors"
+            : "shrink-0 rounded-full border border-(--border) px-2.5 py-1 transition-colors"
         }
       >
         안 본 거
