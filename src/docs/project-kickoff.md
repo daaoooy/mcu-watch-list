@@ -2,7 +2,7 @@
 
 > ### 문서 개요
 > - 작성 시작: 2026-07-31 16:15
-> - 최종 업데이트: 2026-12-05 00:00
+> - 최종 업데이트: 2026-12-10 16:00
 > - 핵심 내용 한줄 요약: 마블 체크리스트 웹사이트의 목적, 기술 스택(React+Vite+Supabase) 결정 과정과 승인된 구현 계획, 현재 진행 상황을 정리
 > - 관련 문서: [git-workflow.md](./git-workflow.md), [tmdb-integration.md](./tmdb-integration.md), [database-schema.md](./database-schema.md), [authentication.md](./authentication.md), [known-issues.md](./known-issues.md)
 
@@ -156,6 +156,22 @@ mcu-watch-list/
 
 PWA 도입(#60)을 앞두고 파비콘을 다시 다듬음 (이슈 [#66](https://github.com/daaoooy/mcu-watch-list/issues/66)) — Artifact로 후보 3가지(체크 배지/클래퍼보드/티켓+체크)를 밝은·어두운 배경, 96px/32px/16px 크기로 비교해서 티켓+체크 모양으로 결정. 색상도 파비콘 전용 순수 레드(`#ed1d24`) 대신, 지금 앱에서 실제 쓰는 `--accent` 버건디(`#a3282a`)로 통일.
 
+자잘한 버그 3건 수정 — 재시청 기록 수정/삭제 시 추천 기준점이 안 갱신되던 버그(이슈 [#68](https://github.com/daaoooy/mcu-watch-list/issues/68)), 시청 등급 필터 드롭다운이 스크롤 시 트리거와 분리되던 버그(이슈 [#69](https://github.com/daaoooy/mcu-watch-list/issues/69)), 상세 모달 "Post Production" 상태 한국어 라벨 누락(이슈 [#70](https://github.com/daaoooy/mcu-watch-list/issues/70)).
+
+시청 등급 범례에 기준 설명 추가 + 상세 모달에 사가(인피니티/멀티버스) 표시 (이슈 [#72](https://github.com/daaoooy/mcu-watch-list/issues/72)).
+
+선행 시청 추천/경고 기능 추가 (이슈 [#65](https://github.com/daaoooy/mcu-watch-list/issues/65)) — 작품 간 실제 스토리 연결 관계를 담는 `title_connections` 테이블 신설 + 큐레이션(직접 후속작, 메인 스토리 합류 지점 등). 상세 모달에 "먼저 보면 좋은 작품" 안내 추가, 이유 텍스트는 스포일러라 "스포일러 보기" 버튼으로 가림.
+
+전체 MCU 작품을 마인드맵/트리 형태로 보여주는 화면 추가 (이슈 [#76](https://github.com/daaoooy/mcu-watch-list/issues/76)) — 위 `title_connections` 데이터를 `dagre`로 그래프 레이아웃 계산해서 시각화. 1차 구현이라 상단에 Beta 표시, 추후 레이아웃 개선 예정.
+
+상세 모달 줄거리에 스포일러 세이프 모드 적용 (이슈 [#64](https://github.com/daaoooy/mcu-watch-list/issues/64)) — 안 본 작품은 줄거리를 블러 처리하고 "스포일러 보기" 버튼으로 가림.
+
+체크리스트 제목 검색 기능 추가 (이슈 [#62](https://github.com/daaoooy/mcu-watch-list/issues/62)) — `name_ko`/`name_en` 양쪽 매칭.
+
+UI 디테일 다듬기 2건 — 필터 탭 선택 색상 전환에 transition 추가(이슈 [#80](https://github.com/daaoooy/mcu-watch-list/issues/80)), 재시청 버튼 라벨 "재감상"으로 변경 + 영화 항목 개봉년도를 제목 아래로 이동(이슈 [#83](https://github.com/daaoooy/mcu-watch-list/issues/83)).
+
+"다음 볼 작품 추천"이 재시청(2회독 이상)에도 동작하도록 확장 (이슈 [#63](https://github.com/daaoooy/mcu-watch-list/issues/63)) — 작품별 재시청 회차(cycle) 개념 도입. 상세는 [known-issues.md](./known-issues.md) 참고.
+
 <br/><br/>
 
 ## 미결정 / 논의 예정
@@ -163,12 +179,13 @@ PWA 도입(#60)을 앞두고 파비콘을 다시 다듬음 (이슈 [#66](https:/
 - 전체 컴포넌트 라이브러리(폼/버튼/체크박스 등 UI 키트) 도입 여부 및 종류 (예: Radix, Mantine, MUI 등) — 아이콘 라이브러리(`lucide-react`)와는 별개로 아직 리서치/결정 전
 - 비공식 고지 문구 UI 반영 — 저작권/상표 검토 결과에 따른 후속 작업 (TMDB 데이터 자체 연동은 완료). 상세는 [copyright-and-content-sourcing.md](./copyright-and-content-sourcing.md) 참고
 - 인증 관련 남은 과제(카카오 로그인 재검토, 매직링크 도메인 인증, `over_email_send_rate_limit` 원인 미확인 등)는 [authentication.md](./authentication.md)의 "남은 과제" 참고
-- 알려진 버그·한계(다음 볼 작품 추천의 재시청/2회독 미지원 등)는 [known-issues.md](./known-issues.md) 참고
+- 알려진 버그·한계는 [known-issues.md](./known-issues.md) 참고 (다음 볼 작품 추천의 재시청/2회독 미지원 한계는 이슈 #63에서 해결됨)
 
 <br/><br/>
 
 ## 수정 히스토리
 
+- 2026-12-10 16:00 — 이슈 #68~#70(버그 3건), #72(등급 범례+사가 표시), #65(선행 시청 추천/경고), #76(전체 타임라인 마인드맵), #64(스포일러 세이프 모드), #62(제목 검색), #80/#83(UI 디테일), #63(재시청 추천) 완료 반영
 - 2026-12-05 00:00 — 이슈 #66(파비콘 재디자인, 티켓+체크/버건디) 반영
 - 2026-12-04 00:00 — 이슈 #36(이름+생년월일 로그인 전환), #38(에피소드 목록 UI), #40(내용순 시대 구간 그룹핑), #43(둠스데이 재수집), #46~#51(자잘한 버그/기능 6건) 완료 반영. 그동안 누락됐던 #36/#38/#40도 같이 채움 — `authentication.md`도 옛 아이디+비밀번호 방식이 "최종 구현"으로 잘못 남아있던 것 수정
 - 2026-08-03 22:30 — 이슈 #34(디자인 다듬기+반응형, 및 스코프 확장분) 완료 반영
