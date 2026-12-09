@@ -5,6 +5,7 @@ type NextUpCardProps = {
   lastWatched: Title | null;
   releaseNext: Title | null;
   timelineNext: Title | null;
+  rewatchMode: boolean;
 };
 
 function NextUpEntry({ label, title }: { label: string; title: Title }) {
@@ -33,6 +34,7 @@ function NextUpCard({
   lastWatched,
   releaseNext,
   timelineNext,
+  rewatchMode,
 }: NextUpCardProps) {
   if (!releaseNext && !timelineNext) {
     return (
@@ -41,6 +43,9 @@ function NextUpCard({
       </div>
     );
   }
+
+  const releaseLabel = rewatchMode ? "다음 재시청 추천 (개봉순)" : "다음 볼 작품 (개봉순)";
+  const timelineLabel = rewatchMode ? "다음 재시청 추천 (내용순)" : "다음 볼 작품 (내용순)";
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-(--border) p-4 shadow-sm">
@@ -51,12 +56,8 @@ function NextUpCard({
         </p>
       )}
       <div className="flex flex-wrap gap-4 sm:gap-6">
-        {releaseNext && (
-          <NextUpEntry label="다음 볼 작품 (개봉순)" title={releaseNext} />
-        )}
-        {timelineNext && (
-          <NextUpEntry label="다음 볼 작품 (내용순)" title={timelineNext} />
-        )}
+        {releaseNext && <NextUpEntry label={releaseLabel} title={releaseNext} />}
+        {timelineNext && <NextUpEntry label={timelineLabel} title={timelineNext} />}
       </div>
     </div>
   );

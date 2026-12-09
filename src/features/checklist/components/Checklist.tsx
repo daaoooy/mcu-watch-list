@@ -3,7 +3,7 @@ import { Network, Search, Settings, X } from 'lucide-react'
 import useSession from '@/features/auth/hooks/useSession'
 import SettingsModal from '@/features/settings/components/SettingsModal'
 import useChecklist, { type WatchLogEntry } from '../hooks/useChecklist'
-import { getNextUnwatched, isReleased, type Title } from '../types'
+import { getLeastRewatched, getNextUnwatched, getWatchCycle, isReleased, type Title } from '../types'
 import ChecklistItem from './ChecklistItem'
 import ChecklistSkeleton from './ChecklistSkeleton'
 import DetailModal from './DetailModal'
@@ -154,18 +154,30 @@ function Checklist({ onLogout }: ChecklistProps) {
   const lastWatchedTitle = titles.find((title) => title.id === lastWatchedTitleId) ?? null
   const recommendationAnchor =
     titles.find((title) => title.id === recommendationAnchorTitleId) ?? null
-  const releaseNext = getNextUnwatched(
-    titles,
-    (title) => title.release_date,
-    recommendationAnchor?.release_date ?? null,
-    isFullyWatched,
-  )
-  const timelineNext = getNextUnwatched(
-    titles,
-    (title) => title.timeline_order,
-    recommendationAnchor?.timeline_order ?? null,
-    isFullyWatched,
-  )
+  const releasedTitles = titles.filter((title) => isReleased(title.release_date))
+
+  // 공개된 작품을 전부 한 번씩 다 봤으면("1회독 완주") 더 이상 미체크 작품이 없어서
+  // getNextUnwatched는 항상 null만 반환한다 — 이때는 재시청 회차가 가장 뒤처진 작품을 추천한다.
+  const hasUnwatchedReleased = releasedTitles.some((title) => !isFullyWatched(title))
+  const getCycle = (title: Title) =>
+    getWatchCycle(title, episodesByTitleId[title.id] ?? [], movieWatchCounts, episodeWatchCounts)
+
+  const releaseNext = hasUnwatchedReleased
+    ? getNextUnwatched(
+        titles,
+        (title) => title.release_date,
+        recommendationAnchor?.release_date ?? null,
+        isFullyWatched,
+      )
+    : getLeastRewatched(releasedTitles, (title) => title.release_date, getCycle)
+  const timelineNext = hasUnwatchedReleased
+    ? getNextUnwatched(
+        titles,
+        (title) => title.timeline_order,
+        recommendationAnchor?.timeline_order ?? null,
+        isFullyWatched,
+      )
+    : getLeastRewatched(releasedTitles, (title) => title.timeline_order, getCycle)
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
   const filteredTitles = titles.filter((title) => {
@@ -221,7 +233,6 @@ function Checklist({ onLogout }: ChecklistProps) {
 
   // 진행률은 아직 공개 안 된 작품/에피소드를 분모에서 제외한다 — 미공개작은 "봤음" 처리 자체가
   // 불가능해서(useChecklist의 recordMovieWatch/recordEpisodeWatch 가드) 포함하면 항상 진행률이 깎인다.
-  const releasedTitles = titles.filter((title) => isReleased(title.release_date))
   const totalMovies = releasedTitles.filter((title) => title.type === 'movie').length
   const watchedMovieCount = releasedTitles.filter(
     (title) => title.type === 'movie' && watchedMovies[title.id],
@@ -253,7 +264,12 @@ function Checklist({ onLogout }: ChecklistProps) {
         series={{ watched: watchedSeriesCount, total: totalSeries }}
         overall={{ watched: watchedMovieCount + watchedEpisodeCount, total: totalMovies + allEpisodes.length }}
       />
-      <NextUpCard lastWatched={lastWatchedTitle} releaseNext={releaseNext} timelineNext={timelineNext} />
+      <NextUpCard
+        lastWatched={lastWatchedTitle}
+        releaseNext={releaseNext}
+        timelineNext={timelineNext}
+        rewatchMode={!hasUnwatchedReleased}
+      />
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-3 text-[10px] opacity-70">
           <span className="flex items-center gap-1">
