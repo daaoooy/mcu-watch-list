@@ -148,6 +148,7 @@ function ChecklistItem({
   );
 
   if (title.type === "movie") {
+    const releaseYear = title.release_date.slice(0, 4);
     return (
       <li className="flex items-center gap-3 border-b border-(--border) py-3">
         <button
@@ -165,7 +166,9 @@ function ChecklistItem({
               {viewingTierBadge}
               {timelineEraNotice}
             </div>
-            {nameEn && <p className="truncate text-xs opacity-50">{nameEn}</p>}
+            <p className="truncate text-xs opacity-50">
+              {[nameEn, releaseYear].filter(Boolean).join(" · ")}
+            </p>
           </div>
         </button>
         {watched ? (
@@ -183,7 +186,7 @@ function ChecklistItem({
               className="flex shrink-0 items-center gap-1 rounded-full bg-(--accent) px-2 py-1 text-xs whitespace-nowrap text-white"
             >
               <RotateCcw size={12} />
-              <span className="hidden sm:inline">다시 봄</span>
+              <span className="hidden sm:inline">재감상</span>
             </button>
           </>
         ) : isUpcoming ? (
@@ -201,9 +204,6 @@ function ChecklistItem({
             봤음
           </button>
         )}
-        <span className="hidden shrink-0 text-xs opacity-60 sm:inline">
-          {title.release_date}
-        </span>
       </li>
     );
   }
@@ -330,7 +330,7 @@ function ChecklistItem({
                               className="flex shrink-0 items-center gap-1 rounded-full bg-(--accent) px-2 py-1 text-xs whitespace-nowrap text-white"
                             >
                               <RotateCcw size={12} />
-                              <span className="hidden sm:inline">다시 봄</span>
+                              <span className="hidden sm:inline">재감상</span>
                             </button>
                           </>
                         ) : episodeUpcoming ? (
