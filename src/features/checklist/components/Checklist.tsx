@@ -386,6 +386,7 @@ function Checklist({ onLogout }: ChecklistProps) {
       {detailTarget && (
         <DetailModal
           title={detailTarget}
+          watched={isFullyWatched(detailTarget)}
           prerequisites={getPrerequisites(detailTarget)}
           onClose={() => setDetailTarget(null)}
         />
