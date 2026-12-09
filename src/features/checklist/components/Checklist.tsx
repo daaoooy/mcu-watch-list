@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Network, Settings } from 'lucide-react'
+import { Network, Search, Settings, X } from 'lucide-react'
 import useSession from '@/features/auth/hooks/useSession'
 import SettingsModal from '@/features/settings/components/SettingsModal'
 import useChecklist, { type WatchLogEntry } from '../hooks/useChecklist'
@@ -53,6 +53,7 @@ function Checklist({ onLogout }: ChecklistProps) {
   const [activeLog, setActiveLog] = useState<ActiveLog | null>(null)
   const [historyTarget, setHistoryTarget] = useState<HistoryTarget | null>(null)
   const [detailTarget, setDetailTarget] = useState<Title | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [tierFilter, setTierFilter] = useState<TierFilter>('all')
   const [unwatchedOnly, setUnwatchedOnly] = useState(false)
@@ -166,10 +167,18 @@ function Checklist({ onLogout }: ChecklistProps) {
     isFullyWatched,
   )
 
+  const normalizedQuery = searchQuery.trim().toLowerCase()
   const filteredTitles = titles.filter((title) => {
     if (typeFilter !== 'all' && title.type !== typeFilter) return false
     if (tierFilter !== 'all' && title.viewing_tier !== tierFilter) return false
     if (unwatchedOnly && isFullyWatched(title)) return false
+    if (
+      normalizedQuery &&
+      !title.name_ko?.toLowerCase().includes(normalizedQuery) &&
+      !title.name_en.toLowerCase().includes(normalizedQuery)
+    ) {
+      return false
+    }
     return true
   })
 
@@ -272,6 +281,26 @@ function Checklist({ onLogout }: ChecklistProps) {
         <Network size={16} />
         전체 타임라인 보기
       </button>
+      <div className="relative">
+        <Search size={14} className="absolute top-1/2 left-3 -translate-y-1/2 opacity-50" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="제목으로 검색"
+          className="w-full rounded-full border border-(--border) bg-(--bg) py-2 pr-9 pl-9 text-sm"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            aria-label="검색어 지우기"
+            className="absolute top-1/2 right-3 -translate-y-1/2 opacity-50"
+          >
+            <X size={14} />
+          </button>
+        )}
+      </div>
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <FilterBar
           typeFilter={typeFilter}
