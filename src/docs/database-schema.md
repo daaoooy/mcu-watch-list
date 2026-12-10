@@ -4,7 +4,7 @@
 > - 작성 시작: 2026-08-02 22:02
 > - 최종 업데이트: 2026-12-09 00:00
 > - 핵심 내용 한줄 요약: Supabase(Postgres) 테이블 구조와 시청 체크·재시청 기록·평가/코멘트 설계 결정 사항 정리
-> - 관련 문서: [project-kickoff.md](./project-kickoff.md), [tmdb-integration.md](./tmdb-integration.md)
+> - 관련 문서: [project-kickoff.md](./project-kickoff.md), [tmdb-integration.md](./tmdb-integration.md), [expanded-universe-support.md](./expanded-universe-support.md)
 
 <br/><br/>
 
@@ -93,6 +93,25 @@ TMDB 연동으로 콘텐츠 목록(영화/드라마) 수집은 완료된 상태.
 | `viewing_tier_reason` | text, nullable | `optional`/`skip`일 때만 채움 — 왜 그렇게 분류했는지 한 줄 사유. 화면에서 등급 태그 옆 물음표 아이콘으로 안내 |
 
 `phase`/`timeline_order`와 동일하게 TMDB에 없는 데이터라 `scripts/mcu-timeline.mjs`에 직접 큐레이션(`SKIP_TMDB_REASONS`/`OPTIONAL_TMDB_REASONS`)해서 채운다. 분류 기준은 "메인 스토리(어벤져스/타노스-캉-둠 라인)에 직접 연결되는지" — 앤솔로지/멀티버스물과 메인 라인과 접점이 거의 없는 독립 서사는 `skip`, 완전히 스킵하기엔 아깝지만(세계관 떡밥·조연 재등장 등) 필수는 아닌 작품은 `optional`로 분류. 블랙 위도우처럼 언뜻 사이드 스토리 같아도 후속작(발렌티나 서사 → 썬더볼츠* → 둠스데이)에 실제로 이어지는 작품은 `required`로 유지.
+
+<br/>
+
+### titles (universe 컬럼 추가)
+
+MCU 캐논 외 폭스/소니 제작 마블 세계관 작품(엑스맨, 데드풀, 베놈 등) 지원을 위해 이슈 [#42](https://github.com/daaoooy/mcu-watch-list/issues/42)에서 추가. 스코프/설계 논의는 [expanded-universe-support.md](./expanded-universe-support.md) 참고.
+
+| 컬럼 | 타입 | 설명 |
+| --- | --- | --- |
+| `universe` | text, not null, default `'mcu'` | `mcu`(MCU 캐논) / `expanded`(확장 유니버스 — 폭스/소니 제작 작품) |
+
+`expanded`인 작품은 `phase`가 null, `viewing_tier`는 `skip`으로 고정된다 — MCU 진행률/페이즈/추천/시청등급 로직과 완전히 분리된 별도 체계라서, 화면에서는 `UniverseToggle`로 전환하는 별도 플랫 목록으로만 노출하고 MCU 쪽 계산(진행률, "다음 볼 작품" 추천, 타임라인 마인드맵)에는 전혀 섞지 않는다.
+
+**기존 DB에는 SQL Editor에서 직접 반영 필요** — `schema.sql`의 `create table`은 이미 존재하는 테이블에는 적용되지 않으므로, 아래 쿼리를 직접 실행해야 한다:
+
+```sql
+alter table public.titles
+  add column universe text not null default 'mcu' check (universe in ('mcu', 'expanded'));
+```
 
 <br/><br/>
 
@@ -217,6 +236,7 @@ PK: `(user_id, title_id)` / `(user_id, episode_id)` 복합키
 
 ## 수정 히스토리
 
+- 2026-12-11 — 이슈 #42(확장 유니버스 지원) 반영. `titles`에 `universe` 컬럼 추가 — 기존 DB에는 SQL Editor에서 직접 반영 필요
 - 2026-12-09 — `status` 컬럼 설명을 부정확한 예시값(`Upcoming`은 실제 TMDB 값이 아님)에서 [tmdb-integration.md](./tmdb-integration.md) 링크로 정정 (이슈 #70)
 - 2026-12-04 — 이슈 #46~#51 완료 반영. `titles`에 `viewing_tier`/`viewing_tier_reason` 컬럼 추가 — 기존 DB에는 SQL Editor에서 직접 반영 필요
 - 2026-08-03 22:30 — 이슈 #34 완료 반영 (디자인/반응형, 재시청 버그 수정, 진행률 표시 개선, 제목 다국어 표시 변경, 다크모드 수동 전환, 설정 페이지, 상세 정보, 평점 0.1 단위화). `rating` 컬럼 타입 변경(`smallint` → `numeric(2,1)`)과 `delete_user_account()` 함수 추가 — 기존 DB에는 SQL Editor에서 직접 반영 필요

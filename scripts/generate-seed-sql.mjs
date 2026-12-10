@@ -3,13 +3,17 @@
 // 실행: pnpm db:generate-seed
 import { readFile, writeFile } from 'node:fs/promises';
 import {
+  EXPANDED_UNIVERSE_TMDB_IDS,
   getEra,
   getPhase,
+  getUniverse,
   getViewingTier,
   getViewingTierReason,
   MCU_TIMELINE_ORDER,
   TITLE_CONNECTIONS,
 } from './mcu-timeline.mjs';
+
+const EXPANDED_UNIVERSE_VIEWING_TIER_REASON = 'MCU 캐논이 아닌 확장 유니버스 작품 (메인 스토리 완주와 무관)';
 
 function sqlValue(value) {
   if (value === null || value === undefined) return 'null';
@@ -40,11 +44,15 @@ function buildTitlesInsert(titles) {
     'timeline_era',
     'viewing_tier',
     'viewing_tier_reason',
+    'universe',
   ];
 
+  // 확장 유니버스 작품은 MCU 타임라인에 애초에 없는 게 정상이라 경고 대상에서 뺀다.
   const missingFromTimeline = titles
     .map((title) => title.tmdb_id)
-    .filter((tmdbId) => !MCU_TIMELINE_ORDER.includes(tmdbId));
+    .filter(
+      (tmdbId) => !MCU_TIMELINE_ORDER.includes(tmdbId) && !EXPANDED_UNIVERSE_TMDB_IDS.has(tmdbId),
+    );
   if (missingFromTimeline.length > 0) {
     console.warn(
       `경고: scripts/mcu-timeline.mjs의 MCU_TIMELINE_ORDER에 없는 tmdb_id ${missingFromTimeline.join(', ')} — timeline_order가 null로 저장됨`,
@@ -52,14 +60,21 @@ function buildTitlesInsert(titles) {
   }
 
   const rows = titles.map((title) => {
+    const universe = getUniverse(title.tmdb_id);
     const timelineIndex = MCU_TIMELINE_ORDER.indexOf(title.tmdb_id);
+    // 확장 유니버스는 MCU 페이즈/시청 등급 체계 밖이라 getPhase/getViewingTier(날짜·id 기반 추정)를
+    // 그대로 쓰면 엉뚱한 값이 나온다 — phase는 null, 등급은 "건너뛰기 가능"으로 고정한다.
     const computed = {
       ...title,
-      phase: getPhase(title.release_date),
+      phase: universe === 'expanded' ? null : getPhase(title.release_date),
       timeline_order: timelineIndex === -1 ? null : timelineIndex + 1,
       timeline_era: getEra(title.tmdb_id),
-      viewing_tier: getViewingTier(title.tmdb_id),
-      viewing_tier_reason: getViewingTierReason(title.tmdb_id),
+      viewing_tier: universe === 'expanded' ? 'skip' : getViewingTier(title.tmdb_id),
+      viewing_tier_reason:
+        universe === 'expanded'
+          ? EXPANDED_UNIVERSE_VIEWING_TIER_REASON
+          : getViewingTierReason(title.tmdb_id),
+      universe,
     };
     const values = columns.map((column) =>
       column === 'release_date' ? sqlDate(computed[column]) : sqlValue(computed[column]),

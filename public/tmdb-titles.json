@@ -1,5 +1,44 @@
 [
   {
+    "tmdb_id": 36657,
+    "type": "movie",
+    "name_ko": "엑스맨",
+    "name_en": "X-Men",
+    "overview_ko": "유전자 변이로 태어나 비범한 감각과 능력을 가진 엑스맨들은 인간들로부터 경원당한다. 돌연변이 등록 법안이 추진되는 등 적대감이 고조되자 친구 사이였던 돌연변이 지도자 찰스 자비에 교수와 매그니토는 상반된 방법으로 대응에 나선다. 자비에가 엑스 맨들의 초능력으로 인류를 보호하고 공존하려고 애쓰는 반면 폭력을 택한 매그니토는 등록 법안을 추진하는 상원의원 켈리를 납치해 UN 회담 현장에서 세계 정상들을 돌연변이로 만들려는 계획을 시작한다. 자기의 초능력을 발견하고 가출한 소녀 로그는 기억을 상실한 전사 울버린을 만나 사비에 교수의 엑스맨 군단에 합류한다.",
+    "overview_en": "Two mutants, Rogue and Wolverine, come to a private academy for their kind whose resident superhero team, the X-Men, must oppose a terrorist organization with similar powers.",
+    "release_date": "2000-07-13",
+    "poster_path": "/bRDAc4GogyS9ci3ow7UnInOcriN.jpg",
+    "backdrop_path": "/3QUVzbcNyfGe3ocWkYAT8emK8Co.jpg",
+    "runtime": 104,
+    "status": "Released"
+  },
+  {
+    "tmdb_id": 36658,
+    "type": "movie",
+    "name_ko": "엑스맨  2",
+    "name_en": "X2",
+    "overview_ko": "순간이동 능력을 지닌 돌연변이가 백악관에 침입해 대통령을 공격하자, 인간 사회에는 돌연변이를 향한 공포와 비난이 퍼진다. 군사 전문가 윌리엄 스트라이커는 이 사건을 빌미로 자비에의 학교를 위험의 근원으로 지목하고 강경한 대응을 준비한다. 자비에는 공격의 배후를 알아내기 위해 매그니토를 찾아가고, 스톰과 진 그레이는 대통령을 습격한 나이트크롤러를 추적한다. 그사이 학교에 머물던 로건과 어린 학생들은 무장 병력의 갑작스러운 침입을 피해 흩어진다. 잃어버린 기억의 단서를 좇던 로건은 자신과 스트라이커 사이에 감춰진 과거가 있음을 깨닫는다. 돌연변이 전체를 겨냥한 계획이 모습을 드러내면서, 엑스맨은 오래 대립해온 상대와도 힘을 합쳐야 하는 상황에 놓인다.",
+    "overview_en": "Professor Charles Xavier and his team of genetically gifted superheroes face a rising tide of anti-mutant sentiment led by Col. William Stryker. Storm, Wolverine and Jean Grey must join Magneto and Mystique to unhinge Stryker's scheme to exterminate all mutants.",
+    "release_date": "2003-04-27",
+    "poster_path": "/bst4alFUXCxISwdRUKSMhhkrX1M.jpg",
+    "backdrop_path": "/s8ftvFvafWWEhApISamHx32bx6h.jpg",
+    "runtime": 133,
+    "status": "Released"
+  },
+  {
+    "tmdb_id": 36668,
+    "type": "movie",
+    "name_ko": "엑스맨: 최후의 전쟁",
+    "name_en": "X-Men: The Last Stand",
+    "overview_ko": "돌연변이의 능력을 영구히 없애 준다는 치료제가 발표되자, 인간과 공존할 방법을 찾던 엑스맨 내부에서도 서로 다른 반응이 터져 나온다. 다른 사람에게 손을 댈 수 없는 로그에게는 새로운 삶의 기회지만, 매그니토는 돌연변이 전체를 제거하려는 무기로 받아들인다. 그는 치료제에 반대하는 이들을 규합하고 인간 사회를 향한 공격을 준비하며 대립을 격화시킨다. 그 무렵 알칼리 호수에서 사라졌던 진 그레이가 돌아오고, 울버린은 반가움 속에서도 이전과 다른 그녀의 모습을 감지한다. 자비에 교수는 진의 내면에 억눌려 있던 피닉스의 파괴적인 힘을 우려하며 또 다른 위기를 경고한다. 정체성을 둘러싼 전쟁 앞에서, 엑스맨은 동료와 인간 사회를 모두 지킬 방법을 찾을 수 있을까?",
+    "overview_en": "When a cure is found to treat mutations, lines are drawn amongst the X-Men led by Professor Charles Xavier, and Magneto's Brotherhood of Mutants.",
+    "release_date": "2006-05-24",
+    "poster_path": "/a2xicU8DpKtRizOHjQLC1JyCSRS.jpg",
+    "backdrop_path": "/nLMXULCGLnzRxz11txPzPqbOHSz.jpg",
+    "runtime": 104,
+    "status": "Released"
+  },
+  {
     "tmdb_id": 1726,
     "type": "movie",
     "name_ko": "아이언맨",
@@ -156,6 +195,19 @@
     "status": "Released"
   },
   {
+    "tmdb_id": 293660,
+    "type": "movie",
+    "name_ko": "데드풀",
+    "name_en": "Deadpool",
+    "overview_ko": "거친 입담과 실력으로 먹고사는 용병 웨이드 윌슨은 자신과 꼭 닮은 바네사를 만나 처음으로 오래 함께할 미래를 꿈꾼다. 그러나 말기 암 진단으로 행복이 무너지자, 병을 고쳐주겠다는 낯선 이의 제안을 믿고 비밀 실험에 몸을 맡긴다. 치료를 기대했던 시설에서 끔찍한 고문을 견딘 그는 놀라운 재생 능력을 얻지만 온몸에 지워지지 않는 흉터를 남긴다. 살아서 돌아왔어도 바네사 앞에 설 용기를 내지 못하는 웨이드는 실험을 주도한 에이잭스가 자신의 외모를 되돌릴 수 있다고 믿는다. 붉은 복장과 데드풀이라는 이름으로 무장한 그는 단서를 가진 자들을 찾아 거침없이 들쑤시기 시작한다. 영웅이 되라는 주변의 권유보다 급한 것은 빼앗긴 얼굴과 연인 곁의 자리를 되찾는 일이다.",
+    "overview_en": "The origin story of former Special Forces operative turned mercenary Wade Wilson, who, after being subjected to a rogue experiment that leaves him with accelerated healing powers, adopts the alter ego Deadpool. Armed with his new abilities and a dark, twisted sense of humor, Deadpool hunts down the man who nearly destroyed his life.",
+    "release_date": "2016-02-09",
+    "poster_path": "/3E53WEZJqP6aM84D8CckXx4pIHw.jpg",
+    "backdrop_path": "/en971MEXui9diirXlogOrPKmsEn.jpg",
+    "runtime": 108,
+    "status": "Released"
+  },
+  {
     "tmdb_id": 271110,
     "type": "movie",
     "name_ko": "캡틴 아메리카: 시빌 워",
@@ -164,7 +216,7 @@
     "overview_en": "Following the events of Age of Ultron, the collective governments of the world pass an act designed to regulate all superhuman activity. This polarizes opinion amongst the Avengers, causing two factions to side with Iron Man or Captain America, which causes an epic battle between former allies.",
     "release_date": "2016-04-27",
     "poster_path": "/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg",
-    "backdrop_path": "/7FWlcZq3r6525LWOcvO9kNWurN1.jpg",
+    "backdrop_path": "/wdwcOBMkt3zmPQuEMxB3FUtMio2.jpg",
     "runtime": 147,
     "status": "Released"
   },
@@ -247,6 +299,19 @@
     "status": "Released"
   },
   {
+    "tmdb_id": 383498,
+    "type": "movie",
+    "name_ko": "데드풀 2",
+    "name_en": "Deadpool 2",
+    "overview_ko": "거침없는 입담과 놀라운 재생 능력으로 살아가는 데드풀은 소중한 사람을 잃은 뒤 무엇을 위해 살아야 할지 알 수 없게 된다. 콜로서스의 권유로 엑스맨과 함께 움직이던 그는 불을 다루는 소년 러셀이 벌인 소동에 끼어든다. 학대에 시달린 러셀을 도우려던 일이 꼬이면서 두 사람은 돌연변이 수용소에 갇히고, 미래에서 온 전사 케이블까지 소년을 노린다. 러셀을 구하기로 마음먹은 데드풀은 행운을 무기로 삼는 도미노를 비롯해 별난 능력자들을 모아 엑스포스를 꾸린다. 그러나 거침없는 돌격만으로는 상처 입은 소년의 분노도, 케이블의 집요한 추격도 막기 어렵다. 혼자라면 제멋대로였던 용병에게 이제는 누군가를 지키기 위한 무모하고도 절실한 작전이 필요하다.",
+    "overview_en": "Wisecracking mercenary Deadpool battles the evil and powerful Cable and other bad guys to save a boy's life.",
+    "release_date": "2018-05-15",
+    "poster_path": "/gyfPKfFYcVW54MoqhYlwwDDIfJR.jpg",
+    "backdrop_path": "/3P52oz9HPQWxcwHOwxtyrVV1LKi.jpg",
+    "runtime": 120,
+    "status": "Released"
+  },
+  {
     "tmdb_id": 363088,
     "type": "movie",
     "name_ko": "앤트맨과 와스프",
@@ -257,6 +322,19 @@
     "poster_path": "/cFQEO687n1K6umXbInzocxcnAQz.jpg",
     "backdrop_path": "/iYdgEUE2W2aJkgqfSjf1x3gFfuV.jpg",
     "runtime": 119,
+    "status": "Released"
+  },
+  {
+    "tmdb_id": 335983,
+    "type": "movie",
+    "name_ko": "베놈",
+    "name_en": "Venom",
+    "overview_ko": "진실을 위해서라면 몸을 사리지 않고 사회의 부조리를 취재하는 정의로운 열혈 기자 에디 브록. 거대 기업 라이프 파운데이션의 생체실험에 의혹을 품고 뒤를 쫓던 그는 이들의 사무실에 잠입했다가 실험실에서 외계 생물체 심비오트의 기습 공격을 받게 된다. 심비오트가 숙주의 몸과 정신을 지배할 때 능력을 발휘하는 베놈은 에디의 몸에 기생하며 갖가지 소동을 일으킨다. 한편 비밀리에 인간과 심비오트를 결합해 새로운 생명체를 만들려는 시도를 계속하던 라이프 파운데이션의 회장 드레이크 또한 심비오트의 숙주가 된다.",
+    "overview_en": "Investigative journalist Eddie Brock attempts a comeback following a scandal, but accidentally becomes the host of Venom, a violent, super powerful alien symbiote. Soon, he must rely on his newfound powers to protect the world from a shadowy organization looking for a symbiote of their own.",
+    "release_date": "2018-09-28",
+    "poster_path": "/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg",
+    "backdrop_path": "/VuukZLgaCrho2Ar8Scl9HtV3yD.jpg",
+    "runtime": 112,
     "status": "Released"
   },
   {
@@ -372,8 +450,21 @@
     "overview_en": "Shang-Chi must confront the past he thought he left behind when he is drawn into the web of the mysterious Ten Rings organization.",
     "release_date": "2021-09-01",
     "poster_path": "/9f2Q0U3IOsLgrI2HkvldwSABZy5.jpg",
-    "backdrop_path": "/r7K6Xt0RX4Mw0cAbZVw5cyb1Tux.jpg",
+    "backdrop_path": "/zxWAv1A34kdYslBi4ekMDtgIGUt.jpg",
     "runtime": 132,
+    "status": "Released"
+  },
+  {
+    "tmdb_id": 580489,
+    "type": "movie",
+    "name_ko": "베놈 2: 렛 데어 비 카니지",
+    "name_en": "Venom: Let There Be Carnage",
+    "overview_ko": "‘베놈'과 완벽한 파트너가 된 ‘에디 브록' 앞에 ‘클리터스 캐서디'가 ‘카니지'로 등장, 앞으로 닥칠 대혼돈의 세상을 예고한다. 대혼돈의 시대가 시작되고, 악을 악으로 처단할 것인가?",
+    "overview_en": "After finding a host body in investigative reporter Eddie Brock, the alien symbiote must face a new enemy, Carnage, the alter ego of serial killer Cletus Kasady.",
+    "release_date": "2021-09-30",
+    "poster_path": "/pzKsRuKLFmYrW5Q0q8E8G78Tcgo.jpg",
+    "backdrop_path": "/eENEf62tMXbhyVvdcXlnQz2wcuT.jpg",
+    "runtime": 97,
     "status": "Released"
   },
   {
@@ -526,7 +617,7 @@
     "name_en": "The Guardians of the Galaxy Holiday Special",
     "overview_ko": "퀼에게 잊지 못할 크리스마스를 선사하기 위해 가디언즈가 완벽한 선물을 찾아 지구로 향한다.",
     "overview_en": "On a mission to make Christmas unforgettable for Quill, the Guardians head to Earth in search of the perfect present.",
-    "release_date": "2022-11-24",
+    "release_date": "2022-11-18",
     "poster_path": "/8dqXyslZ2hv49Oiob9UjlGSHSTR.jpg",
     "backdrop_path": "/rfnmMYuZ6EKOBvQLp2wqP21v7sI.jpg",
     "runtime": 45,
@@ -540,7 +631,7 @@
     "overview_ko": "슈퍼히어로 파트너인 스캇 랭과 호프 반 다인, 호프의 부모 재닛 반 다인과 행크 핌, 그리고 스캇의 딸 캐시 랭까지 미지의 양자 영역 세계 속에 빠져버린 앤트맨 패밀리. 그 곳에서 새로운 존재들과 무한한 우주를 다스리는 정복자 캉을 만나며, 그 누구도 예상 못 한 모든 것의 한계를 뛰어넘는 모험을 시작하게 되는데…",
     "overview_en": "Super-Hero partners Scott Lang and Hope van Dyne, along with with Hope's parents Janet van Dyne and Hank Pym, and Scott's daughter Cassie Lang, find themselves exploring the Quantum Realm, interacting with strange new creatures and embarking on an adventure that will push them beyond the limits of what they thought possible.",
     "release_date": "2023-02-15",
-    "poster_path": "/qnqGbB22YJ7dSs4o6M7exTpNxPz.jpg",
+    "poster_path": "/14SLpyaZRyld83ERrxbjvD73D6Q.jpg",
     "backdrop_path": "/m8JTwHFwX7I7JY5fPe4SjqejWag.jpg",
     "runtime": 125,
     "status": "Released"
@@ -622,6 +713,19 @@
     "backdrop_path": "/tYLXJW1sZQU09VWY1BhSVPKGIwc.jpg",
     "runtime": null,
     "status": "Ended"
+  },
+  {
+    "tmdb_id": 912649,
+    "type": "movie",
+    "name_ko": "베놈: 라스트 댄스",
+    "name_en": "Venom: The Last Dance",
+    "overview_ko": "환상의 케미스트리의 에디 브록과 그의 심비오트 베놈은 그들을 노리는 정체불명 존재의 추격을 피해 같이 도망을 다니게 된다. 한편 베놈의 창조자 널은 고향 행성에서부터 그들을 찾아내기 위해 지구를 침략하고 에디와 베놈은 그동안 겪어보지 못한 최악의 위기를 맞이하게 되는데…",
+    "overview_en": "Eddie and Venom are on the run. Hunted by both of their worlds and with the net closing in, the duo are forced into a devastating decision that will bring the curtains down on Venom and Eddie's last dance.",
+    "release_date": "2024-10-22",
+    "poster_path": "/vGXptEdgZIhPg3cGlc7e8sNPC2e.jpg",
+    "backdrop_path": "/3V4kLQg0kSqPLctI5ziYWabAZYF.jpg",
+    "runtime": 109,
+    "status": "Released"
   },
   {
     "tmdb_id": 138503,
@@ -775,7 +879,7 @@
     "overview_en": "With a bounty on his head, Vision must confront his nature and resist Ultron's influence to survive.",
     "release_date": "2026-10-13",
     "poster_path": "/9GYdl2JK4a8y3WfL3CA4sBPQuTq.jpg",
-    "backdrop_path": "/uoXXbN2PrOxH6UKyP7kYwmGpAAP.jpg",
+    "backdrop_path": "/v50p9hearMiu6BlYfp4O7FACmXl.jpg",
     "runtime": null,
     "status": "Ended"
   },
@@ -787,9 +891,9 @@
     "overview_ko": "천재 과학자 빅터에서 세상을 위협하는 절대적 존재로 거듭난 닥터 둠. 신의 경지에 오른 그의 등장과 함께 둠의 시대가 열리고 전 세계는 사상 초유의 위기에 직면한다. 닥터 둠에 맞서기 위해 서로 다른 세계의 히어로들이 새로운 어벤져스로 다시 뭉치고 마침내 모두의 운명을 건 피할 수 없는 전쟁의 서막이 오르는데…",
     "overview_en": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
     "release_date": "2026-12-16",
-    "poster_path": "/sLYCyO58UvBuBtbHTQjPCCgJ4dG.jpg",
+    "poster_path": "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
     "backdrop_path": "/rObL4of4eFA8yWaN9pRFo9aOVNi.jpg",
-    "runtime": 151,
+    "runtime": 152,
     "status": "Post Production"
   },
   {
@@ -803,7 +907,7 @@
     "poster_path": "/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg",
     "backdrop_path": "/rytc6Lf4447C0CDncwFa4gxe0vY.jpg",
     "runtime": null,
-    "status": "Planned"
+    "status": "In Production"
   },
   {
     "tmdb_id": 1293690,

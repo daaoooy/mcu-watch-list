@@ -12,6 +12,7 @@ type FilterBarProps = {
   onTierFilterChange: (value: TierFilter) => void;
   unwatchedOnly: boolean;
   onUnwatchedOnlyChange: (value: boolean) => void;
+  hideTierFilter?: boolean;
 };
 
 const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
@@ -34,6 +35,7 @@ function FilterBar({
   onTierFilterChange,
   unwatchedOnly,
   onUnwatchedOnlyChange,
+  hideTierFilter = false,
 }: FilterBarProps) {
   const tierTriggerRef = useRef<HTMLButtonElement>(null);
   const [tierMenuOpen, setTierMenuOpen] = useState(false);
@@ -77,45 +79,47 @@ function FilterBar({
           </button>
         ))}
       </div>
-      <span className="h-5 w-px shrink-0 bg-(--border)" />
-      <button
-        ref={tierTriggerRef}
-        type="button"
-        onClick={() => (tierMenuOpen ? setTierMenuOpen(false) : openTierMenu())}
-        onBlur={() => setTierMenuOpen(false)}
-        className="flex shrink-0 items-center gap-1 rounded-full border border-(--border) px-2.5 py-1"
-      >
-        {selectedTierOption.label}
-        <ChevronDown size={11} className="opacity-60" />
-      </button>
-      {tierMenuOpen &&
-        createPortal(
-          <ul
-            style={{ top: tierMenuPosition.top, left: tierMenuPosition.left }}
-            className="fixed z-50 overflow-hidden rounded-lg border border-(--border) bg-(--bg) shadow-(--shadow)"
+      {!hideTierFilter && (
+        <>
+          <span className="h-5 w-px shrink-0 bg-(--border)" />
+          <button
+            ref={tierTriggerRef}
+            type="button"
+            onClick={() => (tierMenuOpen ? setTierMenuOpen(false) : openTierMenu())}
+            onBlur={() => setTierMenuOpen(false)}
+            className="flex shrink-0 items-center gap-1 rounded-full border border-(--border) px-2.5 py-1"
           >
-            {TIER_OPTIONS.map((option) => (
-              <li key={option.value}>
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    onTierFilterChange(option.value);
-                    setTierMenuOpen(false);
-                  }}
-                  className={`block w-full px-3 py-1.5 text-left text-xs whitespace-nowrap ${
-                    tierFilter === option.value
-                      ? "bg-(--accent-bg) text-(--accent)"
-                      : ""
-                  }`}
-                >
-                  {option.label}
-                </button>
-              </li>
-            ))}
-          </ul>,
-          document.body,
-        )}
+            {selectedTierOption.label}
+            <ChevronDown size={11} className="opacity-60" />
+          </button>
+          {tierMenuOpen &&
+            createPortal(
+              <ul
+                style={{ top: tierMenuPosition.top, left: tierMenuPosition.left }}
+                className="fixed z-50 overflow-hidden rounded-lg border border-(--border) bg-(--bg) shadow-(--shadow)"
+              >
+                {TIER_OPTIONS.map((option) => (
+                  <li key={option.value}>
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        onTierFilterChange(option.value);
+                        setTierMenuOpen(false);
+                      }}
+                      className={`block w-full px-3 py-1.5 text-left text-xs whitespace-nowrap ${
+                        tierFilter === option.value ? "bg-(--accent-bg) text-(--accent)" : ""
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>,
+              document.body,
+            )}
+        </>
+      )}
       <span className="h-5 w-px shrink-0 bg-(--border)" />
       <button
         type="button"

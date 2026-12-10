@@ -1,7 +1,10 @@
 // TMDB에서 Marvel Studios(company id 420) 제작 영화/드라마 목록과 상세 메타데이터,
-// 드라마 시즌/에피소드 목록을 가져와 JSON으로 저장한다.
+// 드라마 시즌/에피소드 목록을 가져와 JSON으로 저장한다. 확장 유니버스(엑스맨/데드풀/베놈 등)는
+// company_id discover로 안 잡혀서 EXPANDED_UNIVERSE_TMDB_IDS로 따로 가져온다.
 // name/overview는 한국어(ko-KR)·영어(en-US) 둘 다 각각 저장한다 — 화면에서 사용자가 언어를 전환할 수 있게 하기 위함.
 // 실행: pnpm tmdb:fetch (내부적으로 node --env-file=.env.local 사용)
+import { EXPANDED_UNIVERSE_TMDB_IDS } from './mcu-timeline.mjs';
+
 const TMDB_API_BASE = 'https://api.themoviedb.org/3';
 const MARVEL_STUDIOS_COMPANY_ID = 420;
 
@@ -166,6 +169,10 @@ const seriesIds = seriesResults.map((s) => s.id).filter((id) => !EXCLUDED_TMDB_I
 
 const movies = [];
 for (const id of movieIds) {
+  const { ko, en } = await fetchBilingual(`/movie/${id}`);
+  movies.push(toMovieTitle(ko, en));
+}
+for (const id of EXPANDED_UNIVERSE_TMDB_IDS) {
   const { ko, en } = await fetchBilingual(`/movie/${id}`);
   movies.push(toMovieTitle(ko, en));
 }

@@ -156,6 +156,23 @@ export function getViewingTierReason(tmdbId) {
   return SKIP_TMDB_REASONS.get(tmdbId) ?? OPTIONAL_TMDB_REASONS.get(tmdbId) ?? null
 }
 
+// company_id=420(Marvel Studios) 기준 discover로는 안 잡혀서 TMDB id를 직접 지정해 수집한다.
+// 범위 선정 기준은 src/docs/expanded-universe-support.md 참고.
+export const EXPANDED_UNIVERSE_TMDB_IDS = new Set([
+  36657, // X-Men (2000)
+  36658, // X2 (2003)
+  36668, // X-Men: The Last Stand (2006)
+  293660, // Deadpool (2016)
+  383498, // Deadpool 2 (2018)
+  335983, // Venom (2018)
+  580489, // Venom: Let There Be Carnage (2021)
+  912649, // Venom: The Last Dance (2024)
+])
+
+export function getUniverse(tmdbId) {
+  return EXPANDED_UNIVERSE_TMDB_IDS.has(tmdbId) ? 'expanded' : 'mcu'
+}
+
 export function getEra(tmdbId) {
   if (NO_ERA_TMDB_IDS.has(tmdbId)) return null
   const index = MCU_TIMELINE_ORDER.indexOf(tmdbId)
