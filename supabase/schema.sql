@@ -29,7 +29,10 @@ create table public.titles (
   -- 메인 스토리(어벤져스/타노스-캉-둠 라인) 시청 필수 여부. 역시 TMDB에 없는 데이터라
   -- phase/timeline_order와 같은 방식으로 직접 큐레이션해서 채움 (scripts/mcu-timeline.mjs 참고).
   viewing_tier text not null default 'required' check (viewing_tier in ('required', 'optional', 'skip')),
-  viewing_tier_reason text
+  viewing_tier_reason text,
+  -- MCU 캐논 외 폭스/소니 제작 마블 세계관 작품(엑스맨, 데드풀, 베놈 등). MCU 진행률/추천 로직과
+  -- 섞이지 않게 화면에서 별도 필터로만 노출한다 (src/docs/expanded-universe-support.md 참고).
+  universe text not null default 'mcu' check (universe in ('mcu', 'expanded'))
 );
 
 alter table public.titles enable row level security;
