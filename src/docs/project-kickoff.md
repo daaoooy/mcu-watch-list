@@ -2,7 +2,7 @@
 
 > ### 문서 개요
 > - 작성 시작: 2026-07-31 16:15
-> - 최종 업데이트: 2026-12-11 00:00
+> - 최종 업데이트: 2026-12-11 04:00
 > - 핵심 내용 한줄 요약: 마블 체크리스트 웹사이트의 목적, 기술 스택(React+Vite+Supabase) 결정 과정과 승인된 구현 계획, 현재 진행 상황을 정리
 > - 관련 문서: [git-workflow.md](./git-workflow.md), [tmdb-integration.md](./tmdb-integration.md), [database-schema.md](./database-schema.md), [authentication.md](./authentication.md), [known-issues.md](./known-issues.md)
 
@@ -127,6 +127,7 @@ mcu-watch-list/
 - Avengers: Doomsday 개봉 대비 TMDB 데이터 재수집 완료 (이슈 [#43](https://github.com/daaoooy/mcu-watch-list/issues/43)) — 상세는 [tmdb-integration.md](./tmdb-integration.md) 참고
 - 자잘한 버그/기능 요청 6건(미개봉 작품 체크 버그, 시청 기록 수정, 흐리게 표시, 시즌 일괄 체크, D-day 카운트다운, 시청 등급 태그) 완료 (이슈 [#46](https://github.com/daaoooy/mcu-watch-list/issues/46)~[#51](https://github.com/daaoooy/mcu-watch-list/issues/51)) — 상세는 [database-schema.md](./database-schema.md) 참고
 - 확장 유니버스(엑스맨 실사 3부작, 데드풀 1·2, 베놈 3부작) 지원 완료 (이슈 [#42](https://github.com/daaoooy/mcu-watch-list/issues/42)) — `titles.universe` 컬럼 + `UniverseToggle`로 MCU와 완전히 분리된 별도 목록으로 노출. 스코프/설계는 [expanded-universe-support.md](./expanded-universe-support.md) 참고
+- PWA(홈 화면 설치) 지원 완료 (이슈 [#60](https://github.com/daaoooy/mcu-watch-list/issues/60)) — `vite-plugin-pwa` + `@vite-pwa/assets-generator`로 기존 파비콘(티켓+체크 디자인)에서 아이콘 자동 생성, manifest/서비스 워커로 빌드 정적 자산 캐싱
 - TMDB→Supabase 반영 자동화는 이슈 [#44](https://github.com/daaoooy/mcu-watch-list/issues/44)로 논의만 파킹해둔 상태 (미구현)
 
 <br/><br/>
@@ -186,6 +187,7 @@ UI 디테일 다듬기 2건 — 필터 탭 선택 색상 전환에 transition �
 
 ## 수정 히스토리
 
+- 2026-12-11 04:00 — 이슈 #60(PWA 지원) 완료 반영
 - 2026-12-11 00:00 — 이슈 #42(확장 유니버스 지원) 완료 반영. [expanded-universe-support.md](./expanded-universe-support.md) 문서 신설
 - 2026-12-10 16:00 — 이슈 #68~#70(버그 3건), #72(등급 범례+사가 표시), #65(선행 시청 추천/경고), #76(전체 타임라인 마인드맵), #64(스포일러 세이프 모드), #62(제목 검색), #80/#83(UI 디테일), #63(재시청 추천) 완료 반영
 - 2026-12-05 00:00 — 이슈 #66(파비콘 재디자인, 티켓+체크/버건디) 반영
