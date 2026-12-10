@@ -52,6 +52,7 @@ export type Title = {
   timeline_era: string | null
   viewing_tier: 'required' | 'optional' | 'skip'
   viewing_tier_reason: string | null
+  universe: 'mcu' | 'expanded'
 }
 
 // "먼저 보면 이해에 도움되는 작품" 선행 관계 — from_title_id를 먼저 보면 to_title_id를 이해하는 데 도움이 됨.

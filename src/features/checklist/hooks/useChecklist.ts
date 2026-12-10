@@ -26,13 +26,20 @@ function computeRecency(
   movieLogRows: { title_id: string; watched_at: string }[],
   episodeLogRows: { episode_id: string; watched_at: string }[],
   episodeIdToTitleId: Record<string, string>,
+  mcuTitleIds: Set<string>,
 ) {
+  // "최근 본 작품"/추천 기준점은 MCU 캐논 기준 위젯에서만 쓰여서, 확장 유니버스 작품을
+  // 보면 기준점이 거기로 튀어 재시청 기준점을 되돌리는 버그(#34류)가 생긴다 — 미리 걸러낸다.
   const allActivity = [
-    ...movieLogRows.map((row) => ({ titleId: row.title_id, watchedAt: row.watched_at })),
-    ...episodeLogRows.map((row) => ({
-      titleId: episodeIdToTitleId[row.episode_id],
-      watchedAt: row.watched_at,
-    })),
+    ...movieLogRows
+      .filter((row) => mcuTitleIds.has(row.title_id))
+      .map((row) => ({ titleId: row.title_id, watchedAt: row.watched_at })),
+    ...episodeLogRows
+      .filter((row) => mcuTitleIds.has(episodeIdToTitleId[row.episode_id]))
+      .map((row) => ({
+        titleId: episodeIdToTitleId[row.episode_id],
+        watchedAt: row.watched_at,
+      })),
   ]
 
   const mostRecentActivity = [...allActivity].sort((a, b) => (a.watchedAt < b.watchedAt ? 1 : -1))
@@ -90,7 +97,7 @@ function useChecklist() {
           supabase
             .from('titles')
             .select(
-              'id, tmdb_id, type, name_ko, name_en, overview_ko, overview_en, release_date, poster_path, backdrop_path, runtime, status, phase, timeline_order, timeline_era, viewing_tier, viewing_tier_reason',
+              'id, tmdb_id, type, name_ko, name_en, overview_ko, overview_en, release_date, poster_path, backdrop_path, runtime, status, phase, timeline_order, timeline_era, viewing_tier, viewing_tier_reason, universe',
             )
             .order('release_date'),
           supabase
@@ -122,10 +129,14 @@ function useChecklist() {
       setEpisodeIdToTitleId(episodeIdToTitleId)
       setEpisodesById(episodesById)
 
+      const mcuTitleIds = new Set(
+        (titlesRes.data ?? []).filter((title) => title.universe === 'mcu').map((title) => title.id),
+      )
       const { lastWatchedTitleId, anchorTitleId } = computeRecency(
         movieLogRes.data ?? [],
         episodeLogRes.data ?? [],
         episodeIdToTitleId,
+        mcuTitleIds,
       )
       setLastWatchedTitleId(lastWatchedTitleId)
       setRecommendationAnchorTitleId(anchorTitleId)
@@ -157,14 +168,18 @@ function useChecklist() {
       supabase.from('movie_watch_log').select('title_id, watched_at').eq('user_id', userId),
       supabase.from('episode_watch_log').select('episode_id, watched_at').eq('user_id', userId),
     ])
+    const mcuTitleIds = new Set(
+      titles.filter((title) => title.universe === 'mcu').map((title) => title.id),
+    )
     const { lastWatchedTitleId, anchorTitleId } = computeRecency(
       movieLogRes.data ?? [],
       episodeLogRes.data ?? [],
       episodeIdToTitleId,
+      mcuTitleIds,
     )
     setLastWatchedTitleId(lastWatchedTitleId)
     setRecommendationAnchorTitleId(anchorTitleId)
-  }, [userId, episodeIdToTitleId])
+  }, [userId, episodeIdToTitleId, titles])
 
   // 시청 기록(log)이 유일한 원천이다 — "봤음" 여부는 로그가 하나라도 있는지로 결정된다.
   // 처음 기록하는 거면 movie_watch_status도 watched: true로 맞춰준다.
@@ -182,10 +197,13 @@ function useChecklist() {
       if (!data) return null
 
       setMovieWatchCounts((prev) => ({ ...prev, [titleId]: (prev[titleId] ?? 0) + 1 }))
-      setLastWatchedTitleId(titleId)
+      // computeRecency와 같은 이유로 MCU 작품일 때만 기준점을 갱신한다.
+      if (title.universe === 'mcu') {
+        setLastWatchedTitleId(titleId)
+        if (!watchedMovies[titleId]) setRecommendationAnchorTitleId(titleId)
+      }
 
       if (!watchedMovies[titleId]) {
-        setRecommendationAnchorTitleId(titleId)
         setWatchedMovies((prev) => ({ ...prev, [titleId]: true }))
         await supabase.from('movie_watch_status').upsert({
           user_id: userId,

@@ -12,6 +12,7 @@ import NextUpCard from './NextUpCard'
 import ProgressBar from './ProgressBar'
 import RatingModal from './RatingModal'
 import SortToggle, { type SortOrder } from './SortToggle'
+import UniverseToggle, { type UniverseView } from './UniverseToggle'
 import WatchHistoryModal from './WatchHistoryModal'
 
 // React Flow가 꽤 무거워서, 실제로 열 때만 불러오도록 지연 로딩한다.
@@ -53,6 +54,7 @@ function Checklist({ onLogout }: ChecklistProps) {
   const [activeLog, setActiveLog] = useState<ActiveLog | null>(null)
   const [historyTarget, setHistoryTarget] = useState<HistoryTarget | null>(null)
   const [detailTarget, setDetailTarget] = useState<Title | null>(null)
+  const [universeView, setUniverseView] = useState<UniverseView>('mcu')
   const [searchQuery, setSearchQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [tierFilter, setTierFilter] = useState<TierFilter>('all')
@@ -154,7 +156,10 @@ function Checklist({ onLogout }: ChecklistProps) {
   const lastWatchedTitle = titles.find((title) => title.id === lastWatchedTitleId) ?? null
   const recommendationAnchor =
     titles.find((title) => title.id === recommendationAnchorTitleId) ?? null
-  const releasedTitles = titles.filter((title) => isReleased(title.release_date))
+  // 진행률/추천은 MCU 캐논 기준으로만 계산한다 — 확장 유니버스는 별도 필터로만 노출되는
+  // 완전히 다른 체계라 페이즈/시청등급/선행작품/타임라인 로직과 섞이면 안 된다.
+  const mcuTitles = titles.filter((title) => title.universe === 'mcu')
+  const releasedTitles = mcuTitles.filter((title) => isReleased(title.release_date))
 
   // 공개된 작품을 전부 한 번씩 다 봤으면("1회독 완주") 더 이상 미체크 작품이 없어서
   // getNextUnwatched는 항상 null만 반환한다 — 이때는 재시청 회차가 가장 뒤처진 작품을 추천한다.
@@ -164,7 +169,7 @@ function Checklist({ onLogout }: ChecklistProps) {
 
   const releaseNext = hasUnwatchedReleased
     ? getNextUnwatched(
-        titles,
+        mcuTitles,
         (title) => title.release_date,
         recommendationAnchor?.release_date ?? null,
         isFullyWatched,
@@ -172,7 +177,7 @@ function Checklist({ onLogout }: ChecklistProps) {
     : getLeastRewatched(releasedTitles, (title) => title.release_date, getCycle)
   const timelineNext = hasUnwatchedReleased
     ? getNextUnwatched(
-        titles,
+        mcuTitles,
         (title) => title.timeline_order,
         recommendationAnchor?.timeline_order ?? null,
         isFullyWatched,
@@ -181,8 +186,9 @@ function Checklist({ onLogout }: ChecklistProps) {
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
   const filteredTitles = titles.filter((title) => {
+    if (title.universe !== universeView) return false
     if (typeFilter !== 'all' && title.type !== typeFilter) return false
-    if (tierFilter !== 'all' && title.viewing_tier !== tierFilter) return false
+    if (universeView === 'mcu' && tierFilter !== 'all' && title.viewing_tier !== tierFilter) return false
     if (unwatchedOnly && isFullyWatched(title)) return false
     if (
       normalizedQuery &&
@@ -259,44 +265,52 @@ function Checklist({ onLogout }: ChecklistProps) {
           <Settings size={20} />
         </button>
       </div>
-      <ProgressBar
-        movies={{ watched: watchedMovieCount, total: totalMovies }}
-        series={{ watched: watchedSeriesCount, total: totalSeries }}
-        overall={{ watched: watchedMovieCount + watchedEpisodeCount, total: totalMovies + allEpisodes.length }}
-      />
-      <NextUpCard
-        lastWatched={lastWatchedTitle}
-        releaseNext={releaseNext}
-        timelineNext={timelineNext}
-        rewatchMode={!hasUnwatchedReleased}
-      />
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-3 text-[10px] opacity-70">
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-(--accent)" />
-            필수
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-(--optional)" />
-            선택 관람
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-(--text)" />
-            건너뛰기 가능
-          </span>
-        </div>
-        <p className="text-[10px] opacity-50">
-          메인 스토리(어벤져스-타노스-캉-둠 라인) 이해에 필요한 정도 기준
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => setMindMapOpen(true)}
-        className="flex items-center justify-center gap-2 rounded-lg border border-(--border) p-3 text-sm shadow-sm"
-      >
-        <Network size={16} />
-        전체 타임라인 보기
-      </button>
+      <UniverseToggle value={universeView} onChange={setUniverseView} />
+      {universeView === 'mcu' && (
+        <>
+          <ProgressBar
+            movies={{ watched: watchedMovieCount, total: totalMovies }}
+            series={{ watched: watchedSeriesCount, total: totalSeries }}
+            overall={{
+              watched: watchedMovieCount + watchedEpisodeCount,
+              total: totalMovies + allEpisodes.length,
+            }}
+          />
+          <NextUpCard
+            lastWatched={lastWatchedTitle}
+            releaseNext={releaseNext}
+            timelineNext={timelineNext}
+            rewatchMode={!hasUnwatchedReleased}
+          />
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-3 text-[10px] opacity-70">
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-(--accent)" />
+                필수
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-(--optional)" />
+                선택 관람
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-(--text)" />
+                건너뛰기 가능
+              </span>
+            </div>
+            <p className="text-[10px] opacity-50">
+              메인 스토리(어벤져스-타노스-캉-둠 라인) 이해에 필요한 정도 기준
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMindMapOpen(true)}
+            className="flex items-center justify-center gap-2 rounded-lg border border-(--border) p-3 text-sm shadow-sm"
+          >
+            <Network size={16} />
+            전체 타임라인 보기
+          </button>
+        </>
+      )}
       <div className="relative">
         <Search size={14} className="absolute top-1/2 left-3 -translate-y-1/2 opacity-50" />
         <input
@@ -325,12 +339,34 @@ function Checklist({ onLogout }: ChecklistProps) {
           onTierFilterChange={setTierFilter}
           unwatchedOnly={unwatchedOnly}
           onUnwatchedOnlyChange={setUnwatchedOnly}
+          hideTierFilter={universeView === 'expanded'}
         />
         <span className="h-5 w-px shrink-0 bg-(--border)" />
         <SortToggle sortOrder={sortOrder} onChange={setSortOrder} />
       </div>
       {filteredTitles.length === 0 && <p className="status">조건에 맞는 작품이 없어요</p>}
-      {sortOrder === 'timeline' ? (
+      {universeView === 'expanded' ? (
+        <ul className="flex flex-col">
+          {filteredTitles.map((title) => (
+            <ChecklistItem
+              key={title.id}
+              title={title}
+              sortOrder="release"
+              watched={!!watchedMovies[title.id]}
+              movieWatchCount={movieWatchCounts[title.id] ?? 0}
+              onRecordMovieWatch={handleRecordMovieWatch}
+              onOpenMovieHistory={handleOpenMovieHistory}
+              onOpenDetail={setDetailTarget}
+              episodes={episodesByTitleId[title.id] ?? []}
+              watchedEpisodes={watchedEpisodes}
+              episodeWatchCounts={episodeWatchCounts}
+              onRecordEpisodeWatch={handleRecordEpisodeWatch}
+              onRecordEpisodesWatch={handleRecordEpisodesWatch}
+              onOpenEpisodeHistory={handleOpenEpisodeHistory}
+            />
+          ))}
+        </ul>
+      ) : sortOrder === 'timeline' ? (
         timelineSegments.map((segment, index) => (
           <section key={segment.label ?? `무라벨-${index}`} className="flex flex-col gap-2">
             {segment.label && <h2 className="text-lg">{segment.label}</h2>}

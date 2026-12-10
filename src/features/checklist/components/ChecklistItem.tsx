@@ -101,7 +101,8 @@ function ChecklistItem({
     </span>
   ) : null;
 
-  const viewingTierBadge = (
+  // 확장 유니버스 작품은 MCU 시청 등급 체계 밖이라 이 배지를 보여주지 않는다.
+  const viewingTierBadge = title.universe === "expanded" ? null : (
     <span className="relative inline-flex shrink-0 items-center gap-1">
       <span className={`h-2 w-2 rounded-full ${VIEWING_TIER_DOT[title.viewing_tier]}`} />
       {title.viewing_tier_reason && (
